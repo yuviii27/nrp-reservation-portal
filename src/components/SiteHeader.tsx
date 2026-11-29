@@ -21,7 +21,7 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-9 z-40 print:hidden border-b border-white/10 bg-navy-950/95 backdrop-blur">
+    <header className="sticky top-9 z-40 print:hidden border-b border-white/10 bg-navy-950/95">
       <div className="page-shell flex h-16 items-center justify-between gap-4">
         <Link href="/" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
           <BrandCrest size={38} />

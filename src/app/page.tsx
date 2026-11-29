@@ -20,17 +20,16 @@ import SearchPanel from "@/components/SearchPanel";
 import RakeDiagram from "@/components/RakeDiagram";
 import { BRAND, CLASSES, STATIONS, TRAINS } from "@/config/norsConfig";
 import { fmtDuration, journeyMinutes, todayIST } from "@/lib/rail";
-import { stats } from "@/lib/store";
 import { classTone } from "@/lib/ui";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const FEATURED = ["12266", "22318", "14648", "12014"];
 
 export default async function HomePage() {
   const today = todayIST();
-  const live = await stats();
   const departures = TRAINS.filter((t) => t.direction === "UP").slice(0, 4);
+  const coaches = TRAINS.reduce((n, t) => n + t.composition.filter((c) => c.kind === "coach").length, 0);
 
   return (
     <>
@@ -63,9 +62,9 @@ export default async function HomePage() {
               </div>
               <dl className="mt-9 flex flex-wrap gap-x-8 gap-y-4">
                 {[
-                  { label: "Stations", value: String(live.stations), icon: MapPinned },
+                  { label: "Stations", value: String(STATIONS.length), icon: MapPinned },
                   { label: "Rakes", value: String(BRAND.stats.rakes), icon: TrainFront },
-                  { label: "Booked today", value: String(live.pnrsToday), icon: Ticket },
+                  { label: "Classes", value: String(Object.keys(CLASSES).length), icon: Ticket },
                   { label: "Fare", value: "₹0.00", icon: ShieldCheck },
                 ].map((s) => (
                   <div key={s.label} className="flex items-center gap-2.5">
@@ -80,7 +79,7 @@ export default async function HomePage() {
             </div>
 
             <div className="w-full min-w-0 justify-self-end lg:max-w-md">
-              <div className="rounded-2xl border border-white/15 bg-navy-900/60 p-4 shadow-float backdrop-blur-md">
+              <div className="rounded-2xl border border-white/15 bg-navy-900/85 p-4 shadow-float">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-400">ASR · Departures</p>
@@ -173,7 +172,7 @@ export default async function HomePage() {
             </p>
           </div>
           <span className="chip border-navy-900/10 bg-white text-navy-800">
-            <Gauge className="h-3.5 w-3.5 text-gold-600" /> {live.coaches} coaches indexed
+            <Gauge className="h-3.5 w-3.5 text-gold-600" /> {coaches} coaches indexed
           </span>
         </div>
 
@@ -263,7 +262,7 @@ export default async function HomePage() {
 
       <section className="page-shell mt-20">
         <div className="relative overflow-hidden rounded-3xl bg-navy-950 px-6 py-12 text-cream sm:px-12">
-          <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-gold-500/20 blur-3xl" />
+          <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.28),rgba(245,158,11,0.10)_45%,transparent_72%)]" />
           <div className="relative grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
             <div>
               <p className="eyebrow text-gold-400">Northern Studios</p>

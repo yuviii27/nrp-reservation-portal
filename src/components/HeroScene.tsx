@@ -15,9 +15,9 @@ export default function HeroScene() {
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
       <div className="absolute inset-0 bg-[linear-gradient(115deg,#060d1f_0%,#0b1d3a_46%,#12305c_100%)]" />
-      <div className="absolute -right-24 top-[-14rem] h-[34rem] w-[34rem] rounded-full bg-gold-500/25 blur-3xl" />
-      <div className="absolute right-24 top-10 h-40 w-40 rounded-full bg-gold-400/70 blur-2xl" />
-      <div className="absolute right-[13rem] top-24 h-24 w-24 rounded-full bg-gold-200/80 blur-xl" />
+      <div className="absolute -right-24 top-[-14rem] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.30),rgba(245,158,11,0.10)_45%,transparent_72%)]" />
+      <div className="absolute right-24 top-10 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.72),rgba(251,191,36,0.18)_48%,transparent_72%)]" />
+      <div className="absolute right-[13rem] top-24 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(253,230,176,0.85),transparent_70%)]" />
 
       <svg className="absolute inset-x-0 bottom-0 h-[62%] w-full" viewBox="0 0 1440 420" preserveAspectRatio="none">
         <defs>

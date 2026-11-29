@@ -58,6 +58,27 @@
   input, select, textarea { font-family: inherit; }
 }
 
+/* Low-end phones: large filters/backdrop layers can exhaust GPU memory and
+   crash the renderer, so fall back to flat fills on small screens. */
+@media (max-width: 640px) {
+  .blur-3xl, .blur-2xl, .blur-xl, .blur-lg, .blur-md, .blur-sm {
+    filter: none !important;
+  }
+  .backdrop-blur, .backdrop-blur-md, .backdrop-blur-sm {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media print {
   body { background: #ffffff; }
   main { padding-top: 0 !important; }
