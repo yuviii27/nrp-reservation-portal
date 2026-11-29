@@ -37,6 +37,7 @@ export default function PnrLookup() {
   const [error, setError] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelUser, setCancelUser] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -89,11 +90,16 @@ export default function PnrLookup() {
     setCancelling(true);
     setError("");
     try {
-      const res = await fetch(`/api/pnr/${data.booking.pnr}/cancel`, { method: "POST" });
+      const res = await fetch(`/api/pnr/${data.booking.pnr}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roblox: cancelUser }),
+      });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Cancellation failed.");
       setData({ ...data, booking: json.booking as Booking });
       setCancelOpen(false);
+      setCancelUser("");
       setNotice(
         json.promoted > 0
           ? `Ticket cancelled. ${json.promoted} RAC passenger(s) promoted to confirmed and the berth is back on the live seat map.`
@@ -265,7 +271,7 @@ export default function PnrLookup() {
                 <Download className="h-3.5 w-3.5" /> Download PDF
               </Link>
               <Link href={`/chart?train=${booking.trainNo}&date=${booking.date}`} className="btn-ghost !py-2 text-xs">
-                <Users className="h-3.5 w-3.5" /> Coach chart
+                <Users className="h-3.5 w-3.5" /> Staff chart
               </Link>
             </div>
             {booking.status === "active" ? (
@@ -290,6 +296,18 @@ export default function PnrLookup() {
               <p className="mt-2 text-xs text-ink-soft">
                 Cancellation is instant and irreversible. Any RAC passenger at the top of the queue will be promoted automatically.
               </p>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="cancel-user">Roblox username on this ticket</label>
+              <input
+                id="cancel-user"
+                className="field mono"
+                value={cancelUser}
+                onChange={(e) => setCancelUser(e.target.value)}
+                placeholder="@username"
+                autoComplete="off"
+              />
+              <p className="mt-1 text-[10px] text-ink-soft">Required so a guessed PNR cannot cancel someone else&apos;s booking.</p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setCancelOpen(false)} className="btn-ghost">Keep ticket</button>

@@ -11,7 +11,7 @@ import { BRAND } from "@/config/norsConfig";
 const NAV = [
   { href: "/search", label: "Book Tickets" },
   { href: "/pnr", label: "PNR Status" },
-  { href: "/chart", label: "Reservation Chart" },
+  { href: "/chart", label: "Staff Chart" },
   { href: "/about", label: "About NORS" },
   { href: "/staff", label: "Staff Portal" },
 ];

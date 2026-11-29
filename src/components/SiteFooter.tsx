@@ -38,7 +38,7 @@ export default function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm text-cream/65">
             <li><Link className="hover:text-gold-300" href="/search">Search trains</Link></li>
             <li><Link className="hover:text-gold-300" href="/pnr">PNR enquiry</Link></li>
-            <li><Link className="hover:text-gold-300" href="/chart">Reservation chart</Link></li>
+            <li><Link className="hover:text-gold-300" href="/chart">Staff chart</Link></li>
             <li><Link className="hover:text-gold-300" href="/tte">TTE verification</Link></li>
             <li><Link className="hover:text-gold-300" href="/staff">Staff portal</Link></li>
             <li><Link className="hover:text-gold-300" href="/admin">Admin console</Link></li>
