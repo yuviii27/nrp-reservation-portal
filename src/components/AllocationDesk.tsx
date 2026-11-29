@@ -64,7 +64,7 @@ export default function AllocationDesk() {
     };
   }, []);
 
-  async function runSearch(term: string) {
+  async function runSearch(term: string, autoPick = false) {
     const value = term.trim();
     if (value.length < 3) {
       setError("Enter at least 3 characters of a PNR or Roblox username.");
@@ -77,9 +77,11 @@ export default function AllocationDesk() {
       const res = await fetch(`/api/tte?q=${encodeURIComponent(value)}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Lookup failed.");
-      setResults(json.results as SearchResult[]);
+      const found = json.results as SearchResult[];
+      setResults(found);
       setSelected(null);
       setSeatMap(null);
+      if (autoPick && found[0]) pick(found[0]);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -96,7 +98,7 @@ export default function AllocationDesk() {
     const pnr = new URLSearchParams(window.location.search).get("pnr");
     if (!pnr) return;
     setQ(pnr);
-    void runSearch(pnr);
+    void runSearch(pnr, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
