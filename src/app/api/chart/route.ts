@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { TRAIN_MAP } from "@/config/norsConfig";
 import { classCoaches, coachLayout, todayIST, trainRunsOn } from "@/lib/rail";
 import { classAvailability, occupancyFor , loadStore } from "@/lib/store";
+import { getStaffSession } from "@/lib/staffAuth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const session = await getStaffSession();
+  if (!session) return NextResponse.json({ error: "Staff sign-in required." }, { status: 401 });
   await loadStore();
   const sp = req.nextUrl.searchParams;
   const trainNo = sp.get("trainNo") ?? "12266";

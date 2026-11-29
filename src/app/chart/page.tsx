@@ -3,6 +3,8 @@ import ChartView from "@/components/ChartView";
 import { loadStore } from "@/lib/store";
 import { todayIST } from "@/lib/rail";
 import { TRAIN_MAP } from "@/config/norsConfig";
+import { getStaffSession } from "@/lib/staffAuth";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +12,8 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined, f: string) => (Array.isArray(v) ? v[0] ?? f : v ?? f);
 
 export default async function ChartPage({ searchParams }: { searchParams: SP }) {
+  const session = await getStaffSession();
+  if (!session) redirect("/staff/login?next=/chart");
   const sp = await searchParams;
   await loadStore();
   const train = one(sp.train, "12266");
