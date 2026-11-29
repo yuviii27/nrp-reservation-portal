@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Loader2, LogIn, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowUpRight, KeyRound, Loader2, LogIn, ScanLine, ShieldCheck, Ticket, UserRound } from "lucide-react";
+import { BRAND } from "@/config/norsConfig";
 
-const DEMO = [
-  { role: "Administrator", username: "simar", password: "nors123@", note: "Staff accounts, charges, full access" },
-  { role: "TTE", username: "tte1", password: "norsstaff12@", note: "Verify passengers, issue charges" },
-  { role: "Booking Clerk", username: "clerk1", password: "norsstaff12@", note: "Confirm tickets, allocate berths" },
+const DESKS = [
+  { role: "Administrator", note: "Staff accounts, duty passes, charges and full oversight.", icon: ShieldCheck },
+  { role: "Travelling Ticket Examiner", note: "On-board verification, NTU marking and penalty charges.", icon: ScanLine },
+  { role: "Booking Clerk", note: "Ticket confirmation, berth allocation and duty-pass approval.", icon: Ticket },
 ];
 
 export default function StaffLoginForm({ next }: { next: string }) {
@@ -58,7 +59,7 @@ export default function StaffLoginForm({ next }: { next: string }) {
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. tte1"
+                placeholder="Your staff username"
                 required
               />
             </div>
@@ -91,35 +92,41 @@ export default function StaffLoginForm({ next }: { next: string }) {
       </div>
 
       <div className="rounded-2xl border border-navy-900/10 bg-navy-950 p-6 text-cream shadow-card">
-        <p className="eyebrow text-gold-400"><ShieldCheck className="h-3.5 w-3.5" /> Demo staff passes</p>
-        <h3 className="mt-2 font-display text-xl font-extrabold">Try each desk</h3>
-        <p className="mt-1 text-xs text-cream/55">Click a pass to fill the sign-in form. Change these passwords before going live.</p>
-        <div className="mt-4 space-y-2">
-          {DEMO.map((account) => (
-            <button
-              key={account.username}
-              type="button"
-              onClick={() => {
-                setUsername(account.username);
-                setPassword(account.password);
-                setError("");
-              }}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-left transition hover:border-gold-400/40 hover:bg-white/10"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-bold text-cream">{account.role}</span>
-                <span className="mono text-[10px] text-gold-300">{account.username} / {account.password}</span>
+        <p className="eyebrow text-gold-400"><ShieldCheck className="h-3.5 w-3.5" /> NORS staff access</p>
+        <h3 className="mt-2 font-display text-xl font-extrabold">Before you sign in</h3>
+        <p className="mt-1 text-xs leading-relaxed text-cream/55">
+          The staff portal is restricted to NORS duty staff. Passes are issued by the leadership team and tied to one desk.
+        </p>
+
+        <div className="mt-5 space-y-2">
+          {DESKS.map((desk) => (
+            <div key={desk.role} className="flex gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+              <desk.icon className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
+              <div>
+                <p className="text-sm font-bold text-cream">{desk.role}</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-cream/50">{desk.note}</p>
               </div>
-              <p className="mt-0.5 text-[11px] text-cream/50">{account.note}</p>
-            </button>
+            </div>
           ))}
         </div>
-        <div className="mt-5 rounded-xl border border-gold-500/25 bg-gold-500/10 px-4 py-3 text-[11px] leading-relaxed text-gold-100">
-          Override the demo passwords with <span className="mono">NRP_STAFF_ADMIN_PASSWORD</span>,{" "}
-          <span className="mono">NRP_STAFF_TTE_PASSWORD</span> and{" "}
-          <span className="mono">NRP_STAFF_CLERK_PASSWORD</span>, and set a strong{" "}
-          <span className="mono">STAFF_SESSION_SECRET</span>.
+
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-cream/40">Access rules</p>
+          <ul className="mt-2.5 space-y-2 text-[11px] leading-relaxed text-cream/60">
+            <li className="flex gap-2"><KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400" /> Passwords and staff pass IDs are personal. Never share them.</li>
+            <li className="flex gap-2"><KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400" /> Sessions expire after 8 hours. Sign out on shared devices.</li>
+            <li className="flex gap-2"><KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400" /> Lost or compromised pass? Ask an administrator to reset it.</li>
+          </ul>
         </div>
+
+        <a
+          href={BRAND.DISCORD_INVITE_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-gold-300 transition hover:text-gold-200"
+        >
+          Request staff access in Discord <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
       </div>
     </div>
   );
