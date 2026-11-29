@@ -64,9 +64,9 @@ export default function AllocationDesk() {
     };
   }, []);
 
-  async function search(e: React.FormEvent) {
-    e.preventDefault();
-    if (q.trim().length < 3) {
+  async function runSearch(term: string) {
+    const value = term.trim();
+    if (value.length < 3) {
       setError("Enter at least 3 characters of a PNR or Roblox username.");
       return;
     }
@@ -74,7 +74,7 @@ export default function AllocationDesk() {
     setError("");
     setNotice("");
     try {
-      const res = await fetch(`/api/tte?q=${encodeURIComponent(q.trim())}`);
+      const res = await fetch(`/api/tte?q=${encodeURIComponent(value)}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Lookup failed.");
       setResults(json.results as SearchResult[]);
@@ -86,6 +86,19 @@ export default function AllocationDesk() {
       setLoading(false);
     }
   }
+
+  async function search(e: React.FormEvent) {
+    e.preventDefault();
+    await runSearch(q);
+  }
+
+  useEffect(() => {
+    const pnr = new URLSearchParams(window.location.search).get("pnr");
+    if (!pnr) return;
+    setQ(pnr);
+    void runSearch(pnr);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function loadSeatMap(result: SearchResult) {
     setSeatMap(null);
@@ -157,7 +170,12 @@ export default function AllocationDesk() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not update the duty pass.");
       setPending((prev) => prev.filter((p) => p.pnr !== pnr));
-      setNotice(action === "approve" ? `Duty pass ${pnr} approved and confirmed.` : `Duty pass ${pnr} rejected and released.`);
+      const allocated = Number(json.allocated ?? 0);
+      setNotice(
+        action === "approve"
+          ? `Duty pass ${pnr} approved${allocated ? `; ${allocated} berth(s) allotted.` : "; no free berth, still waitlisted."}`
+          : `Duty pass ${pnr} rejected and released.`,
+      );
     } catch (err) {
       setError((err as Error).message);
     } finally {

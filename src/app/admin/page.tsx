@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, LayoutDashboard, ShieldCheck } from "lucide-react";
 import ChargesDesk from "@/components/ChargesDesk";
 import BookingControlPanel from "@/components/BookingControlPanel";
+import BookingsRegister from "@/components/BookingsRegister";
 import StaffAdminPanel from "@/components/StaffAdminPanel";
 import StaffSignOut from "@/components/StaffSignOut";
 import { getStaffSession } from "@/lib/staffAuth";
@@ -42,6 +43,7 @@ export default async function AdminPage() {
 
       <div className="page-shell relative z-10 -mt-5 space-y-5">
         <BookingControlPanel />
+        <BookingsRegister canManage />
         <StaffAdminPanel />
         <ChargesDesk canWaive />
       </div>

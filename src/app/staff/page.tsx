@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BadgeCheck, LayoutDashboard, ShieldCheck, TicketCheck, Users } from "lucide-react";
 import AllocationDesk from "@/components/AllocationDesk";
+import BookingsRegister from "@/components/BookingsRegister";
 import ChargesDesk from "@/components/ChargesDesk";
 import StaffSignOut from "@/components/StaffSignOut";
 import StaffPasswordForm from "@/components/StaffPasswordForm";
@@ -76,6 +77,12 @@ export default async function StaffPage() {
         {isTte && (
           <section id="charges" className="scroll-mt-24">
             <ChargesDesk canWaive={isAdmin} />
+          </section>
+        )}
+
+        {isClerk && (
+          <section className="scroll-mt-24">
+            <BookingsRegister canManage />
           </section>
         )}
 
