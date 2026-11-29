@@ -30,8 +30,8 @@ interface PnrResponse {
 
 const RECENT_KEY = "nrp_recent_pnrs";
 
-export default function PnrLookup({ samplePnr }: { samplePnr: string }) {
-  const [query, setQuery] = useState(samplePnr ? pnrDisplay(samplePnr) : "");
+export default function PnrLookup() {
+  const [query, setQuery] = useState("");
   const [data, setData] = useState<PnrResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -158,23 +158,6 @@ export default function PnrLookup({ samplePnr }: { samplePnr: string }) {
               </button>
             ))}
           </div>
-        )}
-
-        {samplePnr && (
-          <p className="mt-3 text-[11px] text-ink-soft">
-            Demo PNR:{" "}
-            <button
-              type="button"
-              className="mono font-bold text-gold-700 underline-offset-2 hover:underline"
-              onClick={() => {
-                setQuery(pnrDisplay(samplePnr));
-                void lookup(samplePnr);
-              }}
-            >
-              {pnrDisplay(samplePnr)}
-            </button>{" "}
-            — a live seeded reservation you can inspect or cancel.
-          </p>
         )}
 
         {error && (

@@ -6,6 +6,11 @@ import { getStaffSession } from "@/lib/staffAuth";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const session = await getStaffSession();
+  if (!session) return NextResponse.json({ error: "Staff sign-in required." }, { status: 401 });
+  if (session.role !== "TTE" && session.role !== "ADMIN") {
+    return NextResponse.json({ error: "TTE or administrator access required." }, { status: 403 });
+  }
   const q = req.nextUrl.searchParams.get("q") ?? "";
   if (q.trim().length < 3) return NextResponse.json({ error: "Enter at least 3 characters of a PNR or Roblox username." }, { status: 400 });
   const matches = await findBookingsByQuery(q);

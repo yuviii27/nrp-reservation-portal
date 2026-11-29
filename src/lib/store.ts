@@ -21,7 +21,7 @@ interface StoreData {
 }
 
 const storage = createJsonStorage("bookings.json");
-const SEED_DAYS = 7;
+const SEED_DAYS = 0;
 
 const globalStore = globalThis as typeof globalThis & {
   __nrpStore?: StoreData;
@@ -150,6 +150,7 @@ function makeSeedBooking(
       staffPassId: quota === "NORS STAFF DUTY PASS" ? `NRP-DUTY-${String(Math.floor(rand() * 9000) + 1000)}` : null,
     },
     status: "active",
+    source: "seed",
     approvalStatus: quota === "NORS STAFF DUTY PASS" ? "pending" : "approved",
   };
 }
@@ -215,6 +216,14 @@ export async function loadStore(): Promise<StoreData> {
     return cache;
   }
   cache = parseStore(snapshot.text);
+  if (cache.version < 2) {
+    try {
+      await purgeDemoBookings("seeds");
+      return cache!;
+    } catch (error) {
+      console.error("legacy booking cleanup failed", error);
+    }
+  }
   seedInto(cache);
   globalStore.__nrpStore = cache;
   globalStore.__nrpVersion = snapshot.version;
@@ -232,6 +241,65 @@ function seedInto(data: StoreData) {
     data.seededDates.push(date);
   }
   data.seededDates = data.seededDates.slice(-14);
+}
+
+const TEST_USERNAMES = new Set([
+  "single_test",
+  "soak_test",
+  "conc_test",
+  "detail_test",
+  "cause_test",
+  "lock_test",
+  "final_check",
+  "final_check_29",
+]);
+
+function isTestBooking(booking: Booking) {
+  const usernames = booking.passengers.map((p) => p.roblox.toLowerCase());
+  if (usernames.length && usernames.every((u) => TEST_USERNAMES.has(u) || /^(soak|conc|booking_soak|test)_/.test(u))) {
+    return true;
+  }
+  return /^(single|soak|conc|detail|cause|lock|final|test|dummy)[a-z0-9._-]*@nrp\.virtual$/i.test(booking.contact);
+}
+
+function legacySeedPnrs(dates: string[]): Set<string> {
+  const pnrs = new Set<string>();
+  const existing = new Set<string>();
+  for (const date of dates) {
+    for (const booking of seedDate(date, existing)) pnrs.add(booking.pnr);
+  }
+  return pnrs;
+}
+
+export interface PurgeResult {
+  removedSeeds: number;
+  removedTests: number;
+  remaining: number;
+}
+
+export async function purgeDemoBookings(mode: "seeds" | "all" = "seeds"): Promise<PurgeResult> {
+  let removedSeeds = 0;
+  let removedTests = 0;
+  const { data, version } = await mutateJson(storage, parseStore, (current) => {
+    const seeds = mode === "seeds" ? legacySeedPnrs(current.seededDates) : new Set<string>();
+    const kept: Booking[] = [];
+    for (const booking of current.bookings) {
+      const seed = booking.source === "seed" || seeds.has(booking.pnr);
+      const test = isTestBooking(booking);
+      if (mode === "all" || seed || test) {
+        if (seed) removedSeeds += 1;
+        else if (test) removedTests += 1;
+        continue;
+      }
+      kept.push(booking);
+    }
+    current.bookings = kept;
+    current.seededDates = [];
+    current.version = 2;
+    return current;
+  });
+  remember(data, version);
+  return { removedSeeds, removedTests, remaining: data.bookings.length };
 }
 
 export function allBookings(): Booking[] {

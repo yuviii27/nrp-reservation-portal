@@ -5,6 +5,7 @@ import RakeDiagram from "@/components/RakeDiagram";
 import { CLASSES, STATION_MAP, TRAIN_MAP } from "@/config/norsConfig";
 import { classCoaches, formatDateLong, journeyMinutes, routeSlice, todayIST, trainRunsOn } from "@/lib/rail";
 import { classAvailability, loadStore } from "@/lib/store";
+import { loadSettings } from "@/lib/settingsStore";
 import type { ClassCode } from "@/lib/types";
 import type { SeatChoice } from "@/lib/bookingService";
 
@@ -16,6 +17,7 @@ const one = (v: string | string[] | undefined, f: string) => (Array.isArray(v) ?
 export default async function BookPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   await loadStore();
+  const settings = await loadSettings();
   const today = todayIST();
   const trainNo = one(sp.train, "12266");
   const classCode = one(sp.class, "3A") as ClassCode;
@@ -112,6 +114,8 @@ export default async function BookPage({ searchParams }: { searchParams: SP }) {
           quota={quota}
           initialSeats={initialSeats}
           availability={{ available: availability.available, label: availability.label, rac: availability.rac, wl: availability.wl }}
+          bookingsOpen={settings.bookingsOpen}
+          closedMessage={settings.closedMessage}
         />
       </div>
     </>

@@ -4,6 +4,7 @@ import { BadgeCheck, LayoutDashboard, ShieldCheck, TicketCheck, Users } from "lu
 import AllocationDesk from "@/components/AllocationDesk";
 import ChargesDesk from "@/components/ChargesDesk";
 import StaffSignOut from "@/components/StaffSignOut";
+import StaffPasswordForm from "@/components/StaffPasswordForm";
 import TtePortal from "@/components/TtePortal";
 import { getStaffSession, roleLabel } from "@/lib/staffAuth";
 import { staffOverview } from "@/lib/staffStore";
@@ -83,6 +84,8 @@ export default async function StaffPage() {
             <AllocationDesk />
           </section>
         )}
+
+        <StaffPasswordForm />
 
         {isAdmin && (
           <div className="card flex flex-wrap items-center justify-between gap-3 p-5">

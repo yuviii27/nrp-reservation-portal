@@ -1,6 +1,7 @@
 import { CLASSES, TRAIN_MAP } from "@/config/norsConfig";
 import type { Booking, ClassCode, Passenger, Quota } from "./types";
 import { addBooking, allBookings, getBooking, loadStore, mutateBooking, occupancyFor, pnrExists } from "./store";
+import { loadSettings } from "./settingsStore";
 import {
   classCapacity,
   classCoaches,
@@ -153,6 +154,8 @@ async function newPnr(): Promise<string> {
 }
 
 export async function createBooking(input: BookingInput): Promise<Booking> {
+  const settings = await loadSettings();
+  if (!settings.bookingsOpen) throw new BookingError(settings.closedMessage, 403);
   await loadStore();
   const train = TRAIN_MAP[input.trainNo];
   if (!train) throw new BookingError("Unknown train number.");
@@ -275,6 +278,7 @@ export async function createBooking(input: BookingInput): Promise<Booking> {
     contact: input.contact.trim() || `${passengers[0].roblox}@nrp.virtual`,
     options: { ...input.options, staffPassId: input.options.staffPassId || null },
     status: "active",
+    source: "user",
     approvalStatus: input.quota === "NORS STAFF DUTY PASS" ? "pending" : "approved",
   };
   if (upgradedFrom) booking.upgradedFrom = upgradedFrom;

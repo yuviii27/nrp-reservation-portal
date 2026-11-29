@@ -1,12 +1,11 @@
 import { FileSearch, ShieldCheck, Ticket } from "lucide-react";
 import PnrLookup from "@/components/PnrLookup";
-import { loadStore, samplePnr } from "@/lib/store";
+import { loadStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function PnrPage() {
   await loadStore();
-  const sample = await samplePnr();
   return (
     <>
       <section className="relative overflow-hidden bg-navy-950 text-cream">
@@ -26,7 +25,7 @@ export default async function PnrPage() {
       </section>
 
       <div className="page-shell relative z-10 -mt-5">
-        <PnrLookup samplePnr={sample} />
+        <PnrLookup />
       </div>
     </>
   );

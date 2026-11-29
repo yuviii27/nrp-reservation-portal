@@ -46,6 +46,8 @@ interface Props {
   quota: string;
   initialSeats: SeatChoice[];
   availability: { available: number; label: string; rac: number; wl: number };
+  bookingsOpen: boolean;
+  closedMessage: string;
 }
 
 const emptyPassenger = (pantry: boolean): PassengerForm => ({
@@ -57,7 +59,7 @@ const emptyPassenger = (pantry: boolean): PassengerForm => ({
   meal: pantry ? "Veg Meal" : "Opt-Out (No Food)",
 });
 
-export default function BookingFlow({ train, classCode, date, from, to, quota, initialSeats, availability }: Props) {
+export default function BookingFlow({ train, classCode, date, from, to, quota, initialSeats, availability, bookingsOpen, closedMessage }: Props) {
   const router = useRouter();
   const stops = useMemo(() => train.stops, [train.stops]);
   const slice = useMemo(() => {
@@ -109,6 +111,10 @@ export default function BookingFlow({ train, classCode, date, from, to, quota, i
   }
 
   async function submit() {
+    if (!bookingsOpen) {
+      setError(closedMessage);
+      return;
+    }
     const problem = validate();
     if (problem) {
       setError(problem);

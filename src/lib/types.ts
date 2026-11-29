@@ -122,6 +122,7 @@ export interface Booking {
     staffPassId: string | null;
   };
   status: "active" | "cancelled";
+  source?: "seed" | "user";
   cancelledAt?: string;
   approvalStatus?: "pending" | "approved" | "rejected";
   approvedBy?: string;

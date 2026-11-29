@@ -4,6 +4,7 @@ import "@fontsource-variable/sora";
 import "./globals.css";
 import { BRAND } from "@/config/norsConfig";
 import DisclaimerTicker from "@/components/DisclaimerTicker";
+import BookingStatusBanner from "@/components/BookingStatusBanner";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen bg-cream text-ink">
         <DisclaimerTicker />
         <SiteHeader />
+        <BookingStatusBanner />
         <main className="pt-9">{children}</main>
         <SiteFooter />
       </body>
