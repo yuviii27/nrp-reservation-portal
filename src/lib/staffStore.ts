@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { hashPassword } from "./passwords";
+import { hashPassword, verifyPassword } from "./passwords";
 import { createJsonStorage } from "./jsonStorage";
 import { allBookings, loadStore } from "./store";
 import type { Charge, ChargeStatus, StaffRole, StaffUser } from "./types";
@@ -88,6 +88,22 @@ export async function loadStaff(): Promise<StaffData> {
   if (!cache.users.length) {
     cache.users = seedData().users;
     await persist(cache);
+  } else {
+    const envPasswords = [
+      { username: "simar", password: process.env.NRP_STAFF_ADMIN_PASSWORD },
+      { username: "tte1", password: process.env.NRP_STAFF_TTE_PASSWORD },
+      { username: "clerk1", password: process.env.NRP_STAFF_CLERK_PASSWORD },
+    ].filter((entry): entry is { username: string; password: string } => Boolean(entry.password));
+
+    let changed = false;
+    for (const entry of envPasswords) {
+      const user = cache.users.find((candidate) => candidate.username === entry.username);
+      if (user && !verifyPassword(entry.password, user.passwordHash)) {
+        user.passwordHash = hashPassword(entry.password);
+        changed = true;
+      }
+    }
+    if (changed) await persist(cache);
   }
   return cache;
 }
