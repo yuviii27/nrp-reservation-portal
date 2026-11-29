@@ -39,7 +39,7 @@ export default function StaffLoginForm({ next }: { next: string }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
       <div className="card p-6">
         <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-700">
           <ShieldCheck className="h-4 w-4" /> NORS staff access
@@ -92,7 +92,7 @@ export default function StaffLoginForm({ next }: { next: string }) {
       </div>
 
       <div className="rounded-2xl border border-navy-900/10 bg-navy-950 p-6 text-cream shadow-card">
-        <p className="eyebrow text-gold-400"><ShieldCheck className="h-3.5 w-3.5" /> NORS staff access</p>
+        <p className="eyebrow text-gold-400"><ShieldCheck className="h-3.5 w-3.5" /> Duty staff guide</p>
         <h3 className="mt-2 font-display text-xl font-extrabold">Before you sign in</h3>
         <p className="mt-1 text-xs leading-relaxed text-cream/55">
           The staff portal is restricted to NORS duty staff. Passes are issued by the leadership team and tied to one desk.
