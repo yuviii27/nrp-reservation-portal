@@ -4,14 +4,14 @@ import { classTone } from "@/lib/ui";
 
 export default function RakeDiagram({ composition, compact = false }: { composition: CoachSpec[]; compact?: boolean }) {
   return (
-    <div>
+    <div className="min-w-0">
       <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           Rake composition <ArrowRight className="h-3 w-3 text-gold-600" /> engine to tail
         </span>
         {!compact && <span className="hidden sm:inline">{composition.length} vehicles</span>}
       </div>
-      <div className="scroll-thin overflow-x-auto pb-2">
+      <div className="scroll-thin min-w-0 overflow-x-auto pb-2">
         <div className="flex min-w-max items-stretch gap-1.5">
           {composition.map((c, i) => {
             if (c.kind === "loco") {

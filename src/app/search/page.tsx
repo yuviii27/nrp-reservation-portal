@@ -46,7 +46,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         <div className="page-shell relative pb-20 pt-10">
           <p className="eyebrow text-gold-400"><TrainFront className="h-3.5 w-3.5" /> Reservation search</p>
           <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
-            <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
+            <h1 className="min-w-0 font-display text-2xl font-extrabold sm:text-3xl lg:text-4xl">
               {fromStation ? fromStation.name : from}
               <span className="mx-3 text-gold-400">→</span>
               {toStation ? toStation.name : to}

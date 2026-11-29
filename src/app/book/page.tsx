@@ -79,7 +79,7 @@ export default async function BookPage({ searchParams }: { searchParams: SP }) {
       </section>
 
       <div className="page-shell relative z-10 -mt-6">
-        <div className="card mb-5 p-4">
+        <div className="card mb-5 min-w-0 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-soft">Coach composition · engine to tail</p>
             <div className="flex flex-wrap gap-1.5 text-[10px]">

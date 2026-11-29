@@ -38,10 +38,10 @@ export default async function HomePage() {
         <HeroScene />
         <div className="page-shell relative pb-40 pt-12 sm:pt-16 lg:pb-48 lg:pt-20">
           <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr]">
-            <div>
-              <span className="eyebrow rounded-full border border-gold-500/30 bg-gold-500/10 px-3 py-1.5 text-gold-300">
-                <Sparkles className="h-3.5 w-3.5" />
-                NORS // NRP · Est. {BRAND.established}
+            <div className="min-w-0">
+              <span className="eyebrow max-w-full rounded-full border border-gold-500/30 bg-gold-500/10 px-3 py-1.5 text-[10px] text-gold-300 sm:text-[11px]">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                NORS // NRP · Est. <span className="hidden sm:inline">21 September </span>2025
               </span>
               <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.03] sm:text-5xl lg:text-6xl">
                 The Punjab division,
@@ -79,7 +79,7 @@ export default async function HomePage() {
               </dl>
             </div>
 
-            <div className="w-full justify-self-end lg:max-w-md">
+            <div className="w-full min-w-0 justify-self-end lg:max-w-md">
               <div className="rounded-2xl border border-white/15 bg-navy-900/60 p-4 shadow-float backdrop-blur-md">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
@@ -185,7 +185,7 @@ export default async function HomePage() {
             const to = up ? "UMB" : "ASR";
             const link = `/book?train=${t.number}&class=${t.classes.includes("3A") ? "3A" : t.classes[0]}&date=${today}&from=${from}&to=${to}&quota=GENERAL`;
             return (
-              <article key={t.number} className="card flex flex-col p-5">
+              <article key={t.number} className="card flex min-w-0 flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -200,7 +200,7 @@ export default async function HomePage() {
                   </span>
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-4 min-w-0">
                   <RakeDiagram composition={t.composition} compact />
                 </div>
 

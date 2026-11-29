@@ -75,7 +75,7 @@ export default function TrainCard({ train, date, from, to, quota, classFilter }:
   const continueHref = `${bookHref}&seats=${selected.map((s) => `${s.coach}-${s.seat}`).join(",")}`;
 
   return (
-    <article className="card overflow-hidden">
+    <article className="card min-w-0 overflow-hidden">
       <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
