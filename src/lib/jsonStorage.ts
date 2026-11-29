@@ -11,7 +11,13 @@ export interface JsonStorage {
   write(text: string): Promise<string | null>;
 }
 
-const BLOB_STORE = "nrp-data";
+function usesVercelBlob() {
+  return (
+    process.env.NRP_STORAGE === "vercel" ||
+    process.env.VERCEL === "1" ||
+    Boolean(process.env.BLOB_READ_WRITE_TOKEN)
+  );
+}
 
 function usesNetlifyBlobs() {
   return (
@@ -21,21 +27,43 @@ function usesNetlifyBlobs() {
   );
 }
 
-async function blobStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: BLOB_STORE, consistency: "strong" });
-}
-
 export function createJsonStorage(fileName: string): JsonStorage {
+  if (usesVercelBlob()) {
+    return {
+      async read() {
+        const { get } = await import("@vercel/blob");
+        const result = await get(fileName, { access: "private", useCache: false });
+        if (!result) return { text: null, version: null };
+        return {
+          text: await new Response(result.stream).text(),
+          version: result.blob.etag ?? null,
+        };
+      },
+      async write(text) {
+        const { put, head } = await import("@vercel/blob");
+        await put(fileName, text, {
+          access: "private",
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          contentType: "application/json",
+        });
+        const meta = await head(fileName);
+        return meta.etag ?? null;
+      },
+    };
+  }
+
   if (usesNetlifyBlobs()) {
     return {
       async read() {
-        const store = await blobStore();
+        const { getStore } = await import("@netlify/blobs");
+        const store = getStore({ name: "nrp-data", consistency: "strong" });
         const entry = await store.getWithMetadata(fileName, { type: "text" });
         return { text: entry?.data ?? null, version: entry?.etag ?? null };
       },
       async write(text) {
-        const store = await blobStore();
+        const { getStore } = await import("@netlify/blobs");
+        const store = getStore({ name: "nrp-data", consistency: "strong" });
         const result = await store.set(fileName, text);
         return result.etag ?? null;
       },

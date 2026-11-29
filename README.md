@@ -93,6 +93,8 @@ passwords, linking the portal from the main `.com` site, QR/PDF checks, backups 
 
 - **Render / Railway / VPS:** follow [docs/deploy-render.md](docs/deploy-render.md) and mount a disk at
   `/var/data`.
+- **Vercel free:** follow [docs/deploy-vercel.md](docs/deploy-vercel.md). Connect a private Vercel Blob
+  store and the app stores bookings there; no separate database is needed.
 - **Netlify free:** follow [docs/deploy-netlify.md](docs/deploy-netlify.md). Set `NRP_STORAGE=netlify`
   and the app uses Netlify Blobs automatically; no separate database is needed.
 
