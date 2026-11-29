@@ -19,9 +19,13 @@ export async function GET(req: NextRequest) {
 
   try {
     let written = false;
+    let beforeVersion: string | null = null;
+    let afterVersion: string | null = null;
     if (probe) {
+      const before = await storage.read();
+      beforeVersion = before.version;
       const stamp = new Date().toISOString();
-      await storage.write(JSON.stringify({ stamp, backend }));
+      afterVersion = await storage.write(JSON.stringify({ stamp, backend }), before.version);
       written = true;
     }
     const snapshot = await storage.read();
@@ -31,6 +35,8 @@ export async function GET(req: NextRequest) {
       env,
       probe,
       written,
+      beforeVersion,
+      afterVersion,
       version: snapshot.version,
       hasText: Boolean(snapshot.text),
     });
