@@ -8,7 +8,14 @@ export interface JsonSnapshot {
 
 export interface JsonStorage {
   read(): Promise<JsonSnapshot>;
-  write(text: string): Promise<string | null>;
+  write(text: string, expectedVersion?: string | null): Promise<string | null>;
+}
+
+export class StorageConflictError extends Error {
+  constructor() {
+    super("The reservation register changed while it was being saved.");
+    this.name = "StorageConflictError";
+  }
 }
 
 const RETRIES = 3;
@@ -24,6 +31,20 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
     }
   }
   throw last;
+}
+
+function isConflict(error: unknown): boolean {
+  if (error instanceof StorageConflictError) return true;
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { name?: string; message?: string; status?: number; statusCode?: number };
+  const text = `${candidate.name ?? ""} ${candidate.message ?? ""}`;
+  return (
+    /precondition|already exists|conflict/i.test(text) ||
+    candidate.status === 409 ||
+    candidate.status === 412 ||
+    candidate.statusCode === 409 ||
+    candidate.statusCode === 412
+  );
 }
 
 function vercelBlobAuth() {
@@ -79,17 +100,26 @@ export function createJsonStorage(fileName: string): JsonStorage {
           version: result.blob.etag ?? null,
         };
       },
-      async write(text) {
-        const { put, head } = await import("@vercel/blob");
-        await withRetry(() => put(fileName, text, {
-          access: "private",
+      async write(text, expectedVersion) {
+        const { put } = await import("@vercel/blob");
+        const conditional = expectedVersion !== undefined;
+        const options = {
+          access: "private" as const,
           addRandomSuffix: false,
-          allowOverwrite: true,
+          allowOverwrite: conditional ? expectedVersion !== null : true,
           contentType: "application/json",
           ...vercelBlobAuth(),
-        }));
-        const meta = await withRetry(() => head(fileName, vercelBlobAuth()));
-        return meta.etag ?? null;
+          ...(conditional && expectedVersion ? { ifMatch: expectedVersion } : {}),
+        };
+        try {
+          const result = conditional
+            ? await put(fileName, text, options)
+            : await withRetry(() => put(fileName, text, options));
+          return result.etag ?? null;
+        } catch (error) {
+          if (isConflict(error)) throw new StorageConflictError();
+          throw error;
+        }
       },
     };
   }
@@ -102,9 +132,13 @@ export function createJsonStorage(fileName: string): JsonStorage {
         const entry = await store.getWithMetadata(fileName, { type: "text" });
         return { text: entry?.data ?? null, version: entry?.etag ?? null };
       },
-      async write(text) {
+      async write(text, expectedVersion) {
         const { getStore } = await import("@netlify/blobs");
         const store = getStore({ name: "nrp-data", consistency: "strong" });
+        if (expectedVersion !== undefined) {
+          const current = await store.getWithMetadata(fileName, { type: "text" });
+          if ((current?.etag ?? null) !== expectedVersion) throw new StorageConflictError();
+        }
         const result = await store.set(fileName, text);
         return result.etag ?? null;
       },
@@ -113,6 +147,36 @@ export function createJsonStorage(fileName: string): JsonStorage {
 
   const dir = process.env.NRP_DATA_DIR || path.join(process.cwd(), "data");
   const file = path.join(dir, fileName);
+  const lockFile = `${file}.lock`;
+  let writeChain: Promise<unknown> = Promise.resolve();
+
+  async function withFileLock<T>(fn: () => Promise<T>): Promise<T> {
+    const deadline = Date.now() + 10_000;
+    for (;;) {
+      try {
+        const handle = await fs.open(lockFile, "wx");
+        try {
+          return await fn();
+        } finally {
+          await handle.close().catch(() => undefined);
+          await fs.unlink(lockFile).catch(() => undefined);
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        try {
+          const stat = await fs.stat(lockFile);
+          if (Date.now() - stat.mtimeMs > 10_000) {
+            await fs.unlink(lockFile).catch(() => undefined);
+            continue;
+          }
+        } catch {
+          continue;
+        }
+        if (Date.now() > deadline) throw new StorageConflictError();
+        await new Promise((resolve) => setTimeout(resolve, 20 + Math.random() * 40));
+      }
+    }
+  }
 
   if (isServerlessRuntime()) {
     console.error(
@@ -126,18 +190,54 @@ export function createJsonStorage(fileName: string): JsonStorage {
     async read() {
       try {
         const [text, stat] = await Promise.all([fs.readFile(file, "utf8"), fs.stat(file)]);
-        return { text, version: String(stat.mtimeMs) };
+        return { text, version: `${stat.mtimeMs}:${stat.size}` };
       } catch {
         return { text: null, version: null };
       }
     },
-    async write(text) {
-      await fs.mkdir(dir, { recursive: true });
-      const tmp = `${file}.tmp`;
-      await fs.writeFile(tmp, text, "utf8");
-      await fs.rename(tmp, file);
-      const stat = await fs.stat(file);
-      return String(stat.mtimeMs);
+    async write(text, expectedVersion) {
+      const run = writeChain.then(() => withFileLock(async () => {
+        await fs.mkdir(dir, { recursive: true });
+        if (expectedVersion !== undefined) {
+          let current: string | null = null;
+          try {
+            const stat = await fs.stat(file);
+            current = `${stat.mtimeMs}:${stat.size}`;
+          } catch {
+            current = null;
+          }
+          if (current !== expectedVersion) throw new StorageConflictError();
+        }
+        const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
+        await fs.writeFile(tmp, text, "utf8");
+        await fs.rename(tmp, file);
+        const stat = await fs.stat(file);
+        return `${stat.mtimeMs}:${stat.size}`;
+      }));
+      writeChain = run.catch(() => undefined);
+      return run;
     },
   };
+}
+
+export async function mutateJson<T>(
+  storage: JsonStorage,
+  parse: (text: string | null) => T,
+  mutate: (data: T) => T | Promise<T>,
+): Promise<{ data: T; version: string | null }> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const snapshot = await storage.read();
+    const data = parse(snapshot.text);
+    const next = await mutate(data);
+    try {
+      const version = await storage.write(JSON.stringify(next, null, 2), snapshot.version);
+      return { data: next, version };
+    } catch (error) {
+      lastError = error;
+      if (!(error instanceof StorageConflictError)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 40 + Math.random() * 80));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("The reservation register is busy. Please retry.");
 }

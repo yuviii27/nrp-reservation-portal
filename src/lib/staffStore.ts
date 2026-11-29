@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { hashPassword, verifyPassword } from "./passwords";
-import { createJsonStorage } from "./jsonStorage";
+import { createJsonStorage, mutateJson } from "./jsonStorage";
 import { allBookings, loadStore } from "./store";
 import type { Charge, ChargeStatus, StaffRole, StaffUser } from "./types";
 
@@ -14,10 +14,33 @@ const storage = createJsonStorage("staff.json");
 
 const globalStaff = globalThis as typeof globalThis & {
   __nrpStaff?: StaffData;
-  __nrpStaffWriteChain?: Promise<void>;
   __nrpStaffVersion?: string | null;
 };
 let cache: StaffData | null = null;
+
+function emptyStaff(): StaffData {
+  return { version: 1, users: [], charges: [] };
+}
+
+function parseStaff(text: string | null): StaffData {
+  if (!text) return emptyStaff();
+  try {
+    const parsed = JSON.parse(text) as Partial<StaffData>;
+    return {
+      version: parsed.version ?? 1,
+      users: Array.isArray(parsed.users) ? parsed.users : [],
+      charges: Array.isArray(parsed.charges) ? parsed.charges : [],
+    };
+  } catch {
+    return emptyStaff();
+  }
+}
+
+function rememberStaff(data: StaffData, version: string | null) {
+  cache = data;
+  globalStaff.__nrpStaff = data;
+  globalStaff.__nrpStaffVersion = version;
+}
 
 const DEMO_ACCOUNTS: Array<{ username: string; name: string; role: StaffRole; passId: string; password: string }> = [
   {
@@ -42,16 +65,6 @@ const DEMO_ACCOUNTS: Array<{ username: string; name: string; role: StaffRole; pa
     password: process.env.NRP_STAFF_CLERK_PASSWORD || "norsstaff12@",
   },
 ];
-
-async function persist(data: StaffData) {
-  const chain = (globalStaff.__nrpStaffWriteChain ?? Promise.resolve()).then(async () => {
-    const version = await storage.write(JSON.stringify(data, null, 2));
-    globalStaff.__nrpStaff = data;
-    globalStaff.__nrpStaffVersion = version;
-  });
-  globalStaff.__nrpStaffWriteChain = chain;
-  return chain;
-}
 
 function seedData(): StaffData {
   return {
@@ -88,17 +101,11 @@ export async function loadStaff(): Promise<StaffData> {
     cache = globalStaff.__nrpStaff;
     return cache;
   }
-  try {
-    cache = snapshot.text ? (JSON.parse(snapshot.text) as StaffData) : null;
-  } catch {
-    cache = null;
-  }
-  if (!cache) cache = { version: 1, users: [], charges: [] };
+  cache = parseStaff(snapshot.text);
   globalStaff.__nrpStaff = cache;
   globalStaff.__nrpStaffVersion = snapshot.version;
   if (!cache.users.length) {
     cache.users = seedData().users;
-    await persist(cache);
   } else {
     const envPasswords = [
       { username: "simar", password: process.env.NRP_STAFF_ADMIN_PASSWORD },
@@ -106,15 +113,12 @@ export async function loadStaff(): Promise<StaffData> {
       { username: "clerk1", password: process.env.NRP_STAFF_CLERK_PASSWORD },
     ].filter((entry): entry is { username: string; password: string } => Boolean(entry.password));
 
-    let changed = false;
     for (const entry of envPasswords) {
       const user = cache.users.find((candidate) => candidate.username === entry.username);
       if (user && !verifyPassword(entry.password, user.passwordHash)) {
         user.passwordHash = hashPassword(entry.password);
-        changed = true;
       }
     }
-    if (changed) await persist(cache);
   }
   return cache;
 }
@@ -148,11 +152,7 @@ export async function createStaffUser(input: {
   passId: string;
   password: string;
 }): Promise<StaffUser> {
-  const data = await loadStaff();
   const username = input.username.trim().toLowerCase();
-  if (data.users.some((u) => u.username.toLowerCase() === username)) {
-    throw new Error("That staff username already exists.");
-  }
   const user: StaffUser = {
     id: randomUUID(),
     username,
@@ -163,8 +163,15 @@ export async function createStaffUser(input: {
     createdAt: new Date().toISOString(),
     active: true,
   };
-  data.users.push(user);
-  await persist(data);
+  const { data, version } = await mutateJson(storage, parseStaff, (current) => {
+    if (!current.users.length) current.users = seedData().users;
+    if (current.users.some((u) => u.username.toLowerCase() === username)) {
+      throw new Error("That staff username already exists.");
+    }
+    current.users.push(user);
+    return current;
+  });
+  rememberStaff(data, version);
   return user;
 }
 
@@ -172,16 +179,19 @@ export async function updateStaffUser(
   id: string,
   patch: { active?: boolean; role?: StaffRole; name?: string; passId?: string; password?: string },
 ): Promise<StaffUser | undefined> {
-  const data = await loadStaff();
-  const user = data.users.find((u) => u.id === id);
-  if (!user) return undefined;
-  if (typeof patch.active === "boolean") user.active = patch.active;
-  if (patch.role) user.role = patch.role;
-  if (patch.name?.trim()) user.name = patch.name.trim();
-  if (patch.passId?.trim()) user.passId = patch.passId.trim();
-  if (patch.password) user.passwordHash = hashPassword(patch.password);
-  await persist(data);
-  return user;
+  const { data, version } = await mutateJson(storage, parseStaff, (current) => {
+    if (!current.users.length) current.users = seedData().users;
+    const user = current.users.find((u) => u.id === id);
+    if (!user) return current;
+    if (typeof patch.active === "boolean") user.active = patch.active;
+    if (patch.role) user.role = patch.role;
+    if (patch.name?.trim()) user.name = patch.name.trim();
+    if (patch.passId?.trim()) user.passId = patch.passId.trim();
+    if (patch.password) user.passwordHash = hashPassword(patch.password);
+    return current;
+  });
+  rememberStaff(data, version);
+  return data.users.find((u) => u.id === id);
 }
 
 export async function addCharge(input: {
@@ -192,7 +202,6 @@ export async function addCharge(input: {
   issuedBy: string;
   issuedByName: string;
 }): Promise<Charge> {
-  const data = await loadStaff();
   const charge: Charge = {
     id: `CHG-${String(Math.floor(Math.random() * 90000) + 10000)}`,
     pnr: input.pnr,
@@ -204,8 +213,12 @@ export async function addCharge(input: {
     issuedAt: new Date().toISOString(),
     status: "due",
   };
-  data.charges.unshift(charge);
-  await persist(data);
+  const { data, version } = await mutateJson(storage, parseStaff, (current) => {
+    if (!current.users.length) current.users = seedData().users;
+    if (!current.charges.some((c) => c.id === charge.id)) current.charges.unshift(charge);
+    return current;
+  });
+  rememberStaff(data, version);
   return charge;
 }
 
@@ -220,12 +233,14 @@ export async function listCharges(query = "", status = "all"): Promise<Charge[]>
 }
 
 export async function updateCharge(id: string, status: ChargeStatus): Promise<Charge | undefined> {
-  const data = await loadStaff();
-  const charge = data.charges.find((c) => c.id === id);
-  if (!charge) return undefined;
-  charge.status = status;
-  await persist(data);
-  return charge;
+  const { data, version } = await mutateJson(storage, parseStaff, (current) => {
+    if (!current.users.length) current.users = seedData().users;
+    const charge = current.charges.find((c) => c.id === id);
+    if (charge) charge.status = status;
+    return current;
+  });
+  rememberStaff(data, version);
+  return data.charges.find((c) => c.id === id);
 }
 
 export async function chargesForPnr(pnr: string): Promise<Charge[]> {

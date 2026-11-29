@@ -1,5 +1,5 @@
 import { CLASSES, STATIONS, STATION_MAP, TRAIN_MAP, TRAINS } from "@/config/norsConfig";
-import { createJsonStorage } from "./jsonStorage";
+import { createJsonStorage, mutateJson } from "./jsonStorage";
 import type { Booking, ClassCode, Passenger, Quota } from "./types";
 import {
   addDays,
@@ -25,10 +25,33 @@ const SEED_DAYS = 7;
 
 const globalStore = globalThis as typeof globalThis & {
   __nrpStore?: StoreData;
-  __nrpWriteChain?: Promise<void>;
   __nrpVersion?: string | null;
 };
 let cache: StoreData | null = null;
+
+function emptyStore(): StoreData {
+  return { version: 1, seededDates: [], bookings: [] };
+}
+
+function parseStore(text: string | null): StoreData {
+  if (!text) return emptyStore();
+  try {
+    const parsed = JSON.parse(text) as Partial<StoreData>;
+    return {
+      version: parsed.version ?? 1,
+      seededDates: Array.isArray(parsed.seededDates) ? parsed.seededDates : [],
+      bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+    };
+  } catch {
+    return emptyStore();
+  }
+}
+
+function remember(data: StoreData, version: string | null) {
+  cache = data;
+  globalStore.__nrpStore = data;
+  globalStore.__nrpVersion = version;
+}
 
 function mulberry32(seed: number) {
   return function () {
@@ -173,16 +196,6 @@ function seedDate(date: string, existing: Set<string>): Booking[] {
   return out;
 }
 
-async function persist(data: StoreData) {
-  const chain = (globalStore.__nrpWriteChain ?? Promise.resolve()).then(async () => {
-    const version = await storage.write(JSON.stringify(data, null, 2));
-    globalStore.__nrpStore = data;
-    globalStore.__nrpVersion = version;
-  });
-  globalStore.__nrpWriteChain = chain;
-  return chain;
-}
-
 export async function loadStore(): Promise<StoreData> {
   let snapshot;
   try {
@@ -201,23 +214,14 @@ export async function loadStore(): Promise<StoreData> {
     cache = globalStore.__nrpStore;
     return cache;
   }
-  try {
-    cache = snapshot.text ? (JSON.parse(snapshot.text) as StoreData) : null;
-  } catch {
-    cache = null;
-  }
-  if (!cache) cache = { version: 1, seededDates: [], bookings: [] };
+  cache = parseStore(snapshot.text);
+  seedInto(cache);
   globalStore.__nrpStore = cache;
   globalStore.__nrpVersion = snapshot.version;
-  try {
-    await ensureSeeded(cache);
-  } catch (error) {
-    console.error("store seed failed", error);
-  }
   return cache;
 }
 
-async function ensureSeeded(data: StoreData) {
+function seedInto(data: StoreData) {
   const today = todayIST();
   const wanted = Array.from({ length: SEED_DAYS }, (_, i) => addDays(today, i));
   const missing = wanted.filter((d) => !data.seededDates.includes(d));
@@ -228,7 +232,6 @@ async function ensureSeeded(data: StoreData) {
     data.seededDates.push(date);
   }
   data.seededDates = data.seededDates.slice(-14);
-  await persist(data);
 }
 
 export function allBookings(): Booking[] {
@@ -337,19 +340,25 @@ export async function getBooking(pnr: string): Promise<Booking | undefined> {
 }
 
 export async function addBooking(booking: Booking): Promise<Booking> {
-  const data = await loadStore();
-  data.bookings.push(booking);
-  await persist(data);
+  const { data, version } = await mutateJson(storage, parseStore, (current) => {
+    seedInto(current);
+    if (!current.bookings.some((b) => b.pnr === booking.pnr)) current.bookings.push(booking);
+    return current;
+  });
+  remember(data, version);
   return booking;
 }
 
 export async function mutateBooking(pnr: string, mutator: (b: Booking) => void): Promise<Booking | undefined> {
-  const data = await loadStore();
-  const booking = data.bookings.find((b) => b.pnr === pnr.replace(/\D/g, ""));
-  if (!booking) return undefined;
-  mutator(booking);
-  await persist(data);
-  return booking;
+  const digits = pnr.replace(/\D/g, "");
+  const { data, version } = await mutateJson(storage, parseStore, (current) => {
+    seedInto(current);
+    const booking = current.bookings.find((b) => b.pnr === digits);
+    if (booking) mutator(booking);
+    return current;
+  });
+  remember(data, version);
+  return data.bookings.find((b) => b.pnr === digits);
 }
 
 export async function pnrExists(pnr: string): Promise<boolean> {
