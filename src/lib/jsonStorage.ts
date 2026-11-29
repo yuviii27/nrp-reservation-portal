@@ -36,6 +36,8 @@ function usesVercelBlob() {
   return (
     process.env.NRP_STORAGE === "vercel" ||
     process.env.VERCEL === "1" ||
+    Boolean(process.env.VERCEL_ENV) ||
+    Boolean(process.env.VERCEL_URL) ||
     Boolean(process.env.BLOB_READ_WRITE_TOKEN)
   );
 }
@@ -48,8 +50,25 @@ function usesNetlifyBlobs() {
   );
 }
 
+export type StorageBackend = "vercel" | "netlify" | "file";
+
+export function storageBackend(): StorageBackend {
+  if (usesVercelBlob()) return "vercel";
+  if (usesNetlifyBlobs()) return "netlify";
+  return "file";
+}
+
+function isServerlessRuntime() {
+  return Boolean(
+    process.env.VERCEL ||
+    process.env.NETLIFY ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.CF_PAGES,
+  );
+}
+
 export function createJsonStorage(fileName: string): JsonStorage {
-  if (usesVercelBlob()) {
+  if (storageBackend() === "vercel") {
     return {
       async read() {
         const { get } = await import("@vercel/blob");
@@ -75,7 +94,7 @@ export function createJsonStorage(fileName: string): JsonStorage {
     };
   }
 
-  if (usesNetlifyBlobs()) {
+  if (storageBackend() === "netlify") {
     return {
       async read() {
         const { getStore } = await import("@netlify/blobs");
@@ -94,6 +113,14 @@ export function createJsonStorage(fileName: string): JsonStorage {
 
   const dir = process.env.NRP_DATA_DIR || path.join(process.cwd(), "data");
   const file = path.join(dir, fileName);
+
+  if (isServerlessRuntime()) {
+    console.error(
+      `[nrp] ${fileName}: no Blob storage detected on a serverless runtime; ` +
+        "set BLOB_READ_WRITE_TOKEN (Vercel) or NRP_STORAGE=netlify. " +
+        "Writes to the deployment filesystem are not persistent.",
+    );
+  }
 
   return {
     async read() {
