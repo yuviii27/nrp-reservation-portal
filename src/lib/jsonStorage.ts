@@ -9,6 +9,7 @@ export interface JsonSnapshot {
 export interface JsonStorage {
   read(): Promise<JsonSnapshot>;
   write(text: string, expectedVersion?: string | null): Promise<string | null>;
+  withLock?<T>(fn: () => Promise<T>): Promise<T>;
 }
 
 export class StorageConflictError extends Error {
@@ -101,6 +102,41 @@ export function createJsonStorage(fileName: string): JsonStorage {
           text: await new Response(result.stream).text(),
           version: result.blob.etag ?? null,
         };
+      },
+      async withLock(fn) {
+        const { put, head, del } = await import("@vercel/blob");
+        const lockName = `${fileName}.lock`;
+        const lockBody = JSON.stringify({ at: Date.now(), token: Math.random().toString(36).slice(2) });
+        const deadline = Date.now() + 15_000;
+        for (;;) {
+          try {
+            await put(lockName, lockBody, {
+              access: "private",
+              addRandomSuffix: false,
+              allowOverwrite: false,
+              contentType: "application/json",
+              ...vercelBlobAuth(),
+            });
+            try {
+              return await fn();
+            } finally {
+              await del(lockName, vercelBlobAuth()).catch(() => undefined);
+            }
+          } catch (error) {
+            if (!isConflict(error)) throw error;
+            try {
+              const meta = await head(lockName, vercelBlobAuth());
+              if (Date.now() - meta.uploadedAt.getTime() > 30_000) {
+                await del(lockName, vercelBlobAuth()).catch(() => undefined);
+                continue;
+              }
+            } catch {
+              continue;
+            }
+            if (Date.now() > deadline) throw new StorageConflictError(error);
+            await new Promise((resolve) => setTimeout(resolve, 50 + Math.random() * 100));
+          }
+        }
       },
       async write(text, expectedVersion) {
         const { put } = await import("@vercel/blob");
@@ -197,8 +233,9 @@ export function createJsonStorage(fileName: string): JsonStorage {
         return { text: null, version: null };
       }
     },
+    withLock: withFileLock,
     async write(text, expectedVersion) {
-      const run = writeChain.then(() => withFileLock(async () => {
+      const run = writeChain.then(async () => {
         await fs.mkdir(dir, { recursive: true });
         if (expectedVersion !== undefined) {
           let current: string | null = null;
@@ -215,7 +252,7 @@ export function createJsonStorage(fileName: string): JsonStorage {
         await fs.rename(tmp, file);
         const stat = await fs.stat(file);
         return `${stat.mtimeMs}:${stat.size}`;
-      }));
+      });
       writeChain = run.catch(() => undefined);
       return run;
     },
@@ -227,19 +264,12 @@ export async function mutateJson<T>(
   parse: (text: string | null) => T,
   mutate: (data: T) => T | Promise<T>,
 ): Promise<{ data: T; version: string | null }> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 8; attempt += 1) {
+  const run = async () => {
     const snapshot = await storage.read();
     const data = parse(snapshot.text);
     const next = await mutate(data);
-    try {
-      const version = await storage.write(JSON.stringify(next, null, 2), snapshot.version);
-      return { data: next, version };
-    } catch (error) {
-      lastError = error;
-      if (!(error instanceof StorageConflictError)) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 40 + Math.random() * 80));
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error("The reservation register is busy. Please retry.");
+    const version = await storage.write(JSON.stringify(next, null, 2));
+    return { data: next, version };
+  };
+  return storage.withLock ? storage.withLock(run) : run();
 }
