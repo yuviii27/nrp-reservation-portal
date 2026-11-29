@@ -12,6 +12,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     if (err instanceof BookingError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("booking failed", err);
-    return NextResponse.json({ error: "Could not complete the booking. Please retry." }, { status: 500 });
+    const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+    return NextResponse.json({ error: "Could not complete the booking. Please retry.", detail }, { status: 500 });
   }
 }
