@@ -11,6 +11,12 @@ export interface JsonStorage {
   write(text: string): Promise<string | null>;
 }
 
+function vercelBlobAuth() {
+  const storeId = process.env.BLOB_STORE_ID;
+  const oidcToken = process.env.VERCEL_OIDC_TOKEN;
+  return storeId && oidcToken ? { storeId, oidcToken } : {};
+}
+
 function usesVercelBlob() {
   return (
     process.env.NRP_STORAGE === "vercel" ||
@@ -32,7 +38,7 @@ export function createJsonStorage(fileName: string): JsonStorage {
     return {
       async read() {
         const { get } = await import("@vercel/blob");
-        const result = await get(fileName, { access: "private", useCache: false });
+        const result = await get(fileName, { access: "private", useCache: false, ...vercelBlobAuth() });
         if (!result) return { text: null, version: null };
         return {
           text: await new Response(result.stream).text(),
@@ -46,8 +52,9 @@ export function createJsonStorage(fileName: string): JsonStorage {
           addRandomSuffix: false,
           allowOverwrite: true,
           contentType: "application/json",
+          ...vercelBlobAuth(),
         });
-        const meta = await head(fileName);
+        const meta = await head(fileName, vercelBlobAuth());
         return meta.etag ?? null;
       },
     };

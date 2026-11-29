@@ -6,6 +6,8 @@ export async function GET() {
   const env = {
     vercel: process.env.VERCEL ?? null,
     hasBlobToken: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    hasStoreId: Boolean(process.env.BLOB_STORE_ID),
+    hasOidcToken: Boolean(process.env.VERCEL_OIDC_TOKEN),
     hasNetlifyContext: Boolean(process.env.NETLIFY_BLOBS_CONTEXT),
     storageMode: process.env.NRP_STORAGE ?? null,
   };
