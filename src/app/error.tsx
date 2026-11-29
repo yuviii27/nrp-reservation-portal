@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AlertTriangle, Home, RotateCcw } from "lucide-react";
 
-export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <section className="page-shell py-16">
       <div className="card mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center sm:p-10">
@@ -14,6 +14,11 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <p className="text-sm leading-relaxed text-ink-soft">
           Your bookings are safe. Reload the page or return to the reservation desk.
         </p>
+        {error?.message && (
+          <p className="mono max-w-full break-words text-[10px] leading-relaxed text-ink-soft/70">
+            Details: {error.message.slice(0, 180)}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           <button type="button" onClick={reset} className="btn-gold">
             <RotateCcw className="h-4 w-4" /> Try again

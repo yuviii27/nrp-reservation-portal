@@ -33,16 +33,41 @@ export function statusTone(status: string) {
   return { bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200", dot: "bg-slate-400" };
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+function utcDate(dateISO: string) {
+  const d = new Date(`${dateISO}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function fmtDateShort(dateISO: string) {
-  return new Date(`${dateISO}T00:00:00Z`).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    timeZone: "UTC",
-  });
+  const d = utcDate(dateISO);
+  return d ? `${pad2(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]}` : dateISO;
 }
 
 export function fmtDay(dateISO: string) {
-  return new Date(`${dateISO}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" });
+  const d = utcDate(dateISO);
+  return d ? WEEKDAYS_SHORT[d.getUTCDay()] : dateISO;
+}
+
+export function fmtWeekdayUTC(dateISO: string) {
+  const d = utcDate(dateISO);
+  return d ? WEEKDAYS_LONG[d.getUTCDay()] : dateISO;
+}
+
+export function fmtIST(value: string | Date, opts: { date?: boolean; time?: boolean; seconds?: boolean } = { date: true, time: true }) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  const ist = new Date(d.getTime() + IST_OFFSET_MS);
+  const datePart = `${pad2(ist.getUTCDate())} ${MONTHS[ist.getUTCMonth()]} ${ist.getUTCFullYear()}`;
+  const timePart = `${pad2(ist.getUTCHours())}:${pad2(ist.getUTCMinutes())}${opts.seconds ? `:${pad2(ist.getUTCSeconds())}` : ""}`;
+  if (opts.date && opts.time) return `${datePart}, ${timePart}`;
+  if (opts.date) return datePart;
+  return timePart;
 }
 
 export const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];

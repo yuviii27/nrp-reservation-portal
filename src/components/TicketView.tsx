@@ -18,7 +18,7 @@ import {
 import { CLASSES, STATION_MAP } from "@/config/norsConfig";
 import type { Booking, CoachSpec } from "@/lib/types";
 import { coachPositionText, pnrDisplay, seatAbbr, seatsForClass, SEAT_LABELS } from "@/lib/rail";
-import { fmtDateShort } from "@/lib/ui";
+import { fmtDateShort, fmtIST, fmtWeekdayUTC } from "@/lib/ui";
 
 interface Props {
   booking: Booking;
@@ -131,7 +131,7 @@ export default function TicketView({ booking, train, baseUrl, autoDownload, isNe
           <div>
             <p className="font-display text-sm font-extrabold text-[#0b1d3a]">This ticket is cancelled</p>
             <p className="mt-0.5 text-xs text-[#475569]">
-              Cancelled on {booking.cancelledAt ? new Date(booking.cancelledAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "—"} IST.
+              Cancelled on {booking.cancelledAt ? fmtIST(booking.cancelledAt) : "—"} IST.
               The berth has been released back to the live seat map.
             </p>
           </div>
@@ -183,7 +183,7 @@ export default function TicketView({ booking, train, baseUrl, autoDownload, isNe
               <p className="mono mt-0.5 text-2xl font-extrabold tracking-wider">{pnrDisplay(booking.pnr)}</p>
               <p className="mono mt-1 text-[9px] text-white/55">TXN {booking.txnId}</p>
               <p className="mono text-[9px] text-white/55">
-                Booked {new Date(booking.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST
+                Booked {fmtIST(booking.createdAt)} IST
               </p>
             </div>
           </div>
@@ -227,7 +227,7 @@ export default function TicketView({ booking, train, baseUrl, autoDownload, isNe
             <div>
               <p className="text-[8px] font-bold uppercase tracking-wider text-[#64748b]">Travel date</p>
               <p className="mt-0.5 font-bold text-[#0b1d3a]">{fmtDateShort(booking.date)}</p>
-              <p className="text-[9px] text-[#475569]">{new Date(`${booking.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" })}</p>
+              <p className="text-[9px] text-[#475569]">{fmtWeekdayUTC(booking.date)}</p>
             </div>
             <div>
               <p className="text-[8px] font-bold uppercase tracking-wider text-[#64748b]">Status</p>
