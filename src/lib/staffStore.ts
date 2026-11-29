@@ -71,7 +71,18 @@ function seedData(): StaffData {
 }
 
 export async function loadStaff(): Promise<StaffData> {
-  const snapshot = await storage.read();
+  let snapshot;
+  try {
+    snapshot = await storage.read();
+  } catch (error) {
+    console.error("staff store read failed", error);
+    if (cache) return cache;
+    if (globalStaff.__nrpStaff) {
+      cache = globalStaff.__nrpStaff;
+      return cache;
+    }
+    snapshot = { text: null, version: null };
+  }
   if (cache && snapshot.version && globalStaff.__nrpStaffVersion === snapshot.version) return cache;
   if (globalStaff.__nrpStaff && snapshot.version && globalStaff.__nrpStaffVersion === snapshot.version) {
     cache = globalStaff.__nrpStaff;

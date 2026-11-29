@@ -184,7 +184,18 @@ async function persist(data: StoreData) {
 }
 
 export async function loadStore(): Promise<StoreData> {
-  const snapshot = await storage.read();
+  let snapshot;
+  try {
+    snapshot = await storage.read();
+  } catch (error) {
+    console.error("store read failed", error);
+    if (cache) return cache;
+    if (globalStore.__nrpStore) {
+      cache = globalStore.__nrpStore;
+      return cache;
+    }
+    snapshot = { text: null, version: null };
+  }
   if (cache && snapshot.version && globalStore.__nrpVersion === snapshot.version) return cache;
   if (globalStore.__nrpStore && snapshot.version && globalStore.__nrpVersion === snapshot.version) {
     cache = globalStore.__nrpStore;
@@ -198,7 +209,11 @@ export async function loadStore(): Promise<StoreData> {
   if (!cache) cache = { version: 1, seededDates: [], bookings: [] };
   globalStore.__nrpStore = cache;
   globalStore.__nrpVersion = snapshot.version;
-  await ensureSeeded(cache);
+  try {
+    await ensureSeeded(cache);
+  } catch (error) {
+    console.error("store seed failed", error);
+  }
   return cache;
 }
 

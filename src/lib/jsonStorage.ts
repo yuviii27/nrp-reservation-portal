@@ -11,6 +11,21 @@ export interface JsonStorage {
   write(text: string): Promise<string | null>;
 }
 
+const RETRIES = 3;
+
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  let last: unknown;
+  for (let attempt = 1; attempt <= RETRIES; attempt += 1) {
+    try {
+      return await fn();
+    } catch (error) {
+      last = error;
+      if (attempt < RETRIES) await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+    }
+  }
+  throw last;
+}
+
 function vercelBlobAuth() {
   const storeId = process.env.BLOB_STORE_ID;
   const oidcToken = process.env.VERCEL_OIDC_TOKEN;
@@ -38,7 +53,7 @@ export function createJsonStorage(fileName: string): JsonStorage {
     return {
       async read() {
         const { get } = await import("@vercel/blob");
-        const result = await get(fileName, { access: "private", useCache: false, ...vercelBlobAuth() });
+        const result = await withRetry(() => get(fileName, { access: "private", useCache: false, ...vercelBlobAuth() }));
         if (!result) return { text: null, version: null };
         return {
           text: await new Response(result.stream).text(),
@@ -47,14 +62,14 @@ export function createJsonStorage(fileName: string): JsonStorage {
       },
       async write(text) {
         const { put, head } = await import("@vercel/blob");
-        await put(fileName, text, {
+        await withRetry(() => put(fileName, text, {
           access: "private",
           addRandomSuffix: false,
           allowOverwrite: true,
           contentType: "application/json",
           ...vercelBlobAuth(),
-        });
-        const meta = await head(fileName, vercelBlobAuth());
+        }));
+        const meta = await withRetry(() => head(fileName, vercelBlobAuth()));
         return meta.etag ?? null;
       },
     };
