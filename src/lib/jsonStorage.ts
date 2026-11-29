@@ -12,9 +12,11 @@ export interface JsonStorage {
 }
 
 export class StorageConflictError extends Error {
-  constructor() {
-    super("The reservation register changed while it was being saved.");
+  constructor(cause?: unknown) {
+    const reason = cause instanceof Error ? ` (${cause.name}: ${cause.message})` : "";
+    super(`The reservation register changed while it was being saved.${reason}`);
     this.name = "StorageConflictError";
+    if (cause) (this as Error & { cause?: unknown }).cause = cause;
   }
 }
 
@@ -117,7 +119,7 @@ export function createJsonStorage(fileName: string): JsonStorage {
             : await withRetry(() => put(fileName, text, options));
           return result.etag ?? null;
         } catch (error) {
-          if (isConflict(error)) throw new StorageConflictError();
+          if (isConflict(error)) throw new StorageConflictError(error);
           throw error;
         }
       },
