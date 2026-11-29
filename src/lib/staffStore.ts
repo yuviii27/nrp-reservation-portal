@@ -1,7 +1,6 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "./passwords";
+import { createJsonStorage } from "./jsonStorage";
 import { allBookings, loadStore } from "./store";
 import type { Charge, ChargeStatus, StaffRole, StaffUser } from "./types";
 
@@ -11,13 +10,12 @@ interface StaffData {
   charges: Charge[];
 }
 
-const DATA_DIR = process.env.NRP_DATA_DIR || path.join(process.cwd(), "data");
-const FILE = path.join(DATA_DIR, "staff.json");
+const storage = createJsonStorage("staff.json");
 
 const globalStaff = globalThis as typeof globalThis & {
   __nrpStaff?: StaffData;
   __nrpStaffWriteChain?: Promise<void>;
-  __nrpStaffMtime?: number;
+  __nrpStaffVersion?: string | null;
 };
 let cache: StaffData | null = null;
 
@@ -47,13 +45,9 @@ const DEMO_ACCOUNTS: Array<{ username: string; name: string; role: StaffRole; pa
 
 async function persist(data: StaffData) {
   const chain = (globalStaff.__nrpStaffWriteChain ?? Promise.resolve()).then(async () => {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    const tmp = `${FILE}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(data, null, 2), "utf8");
-    await fs.rename(tmp, FILE);
+    const version = await storage.write(JSON.stringify(data, null, 2));
     globalStaff.__nrpStaff = data;
-    const st = await fs.stat(FILE);
-    globalStaff.__nrpStaffMtime = st.mtimeMs;
+    globalStaff.__nrpStaffVersion = version;
   });
   globalStaff.__nrpStaffWriteChain = chain;
   return chain;
@@ -77,20 +71,20 @@ function seedData(): StaffData {
 }
 
 export async function loadStaff(): Promise<StaffData> {
-  const st = await fs.stat(FILE).catch(() => null);
-  if (cache && st && globalStaff.__nrpStaffMtime === st.mtimeMs) return cache;
-  if (globalStaff.__nrpStaff && st && globalStaff.__nrpStaffMtime === st.mtimeMs) {
+  const snapshot = await storage.read();
+  if (cache && snapshot.version && globalStaff.__nrpStaffVersion === snapshot.version) return cache;
+  if (globalStaff.__nrpStaff && snapshot.version && globalStaff.__nrpStaffVersion === snapshot.version) {
     cache = globalStaff.__nrpStaff;
     return cache;
   }
   try {
-    const raw = await fs.readFile(FILE, "utf8");
-    cache = JSON.parse(raw) as StaffData;
+    cache = snapshot.text ? (JSON.parse(snapshot.text) as StaffData) : null;
   } catch {
-    cache = { version: 1, users: [], charges: [] };
+    cache = null;
   }
+  if (!cache) cache = { version: 1, users: [], charges: [] };
   globalStaff.__nrpStaff = cache;
-  globalStaff.__nrpStaffMtime = st?.mtimeMs;
+  globalStaff.__nrpStaffVersion = snapshot.version;
   if (!cache.users.length) {
     cache.users = seedData().users;
     await persist(cache);

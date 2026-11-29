@@ -91,6 +91,11 @@ See **[docs/norsofficial-setup.md](docs/norsofficial-setup.md)** for the full gu
 `book.norsofficial.com` subdomain, DNS records, persistent disk setup, environment variables, staff
 passwords, linking the portal from the main `.com` site, QR/PDF checks, backups and troubleshooting.
 
+- **Render / Railway / VPS:** follow [docs/deploy-render.md](docs/deploy-render.md) and mount a disk at
+  `/var/data`.
+- **Netlify free:** follow [docs/deploy-netlify.md](docs/deploy-netlify.md). Set `NRP_STORAGE=netlify`
+  and the app uses Netlify Blobs automatically; no separate database is needed.
+
 ## API
 
 | Method | Route | Purpose |

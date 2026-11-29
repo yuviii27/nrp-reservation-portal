@@ -1,6 +1,5 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { CLASSES, STATIONS, STATION_MAP, TRAIN_MAP, TRAINS } from "@/config/norsConfig";
+import { createJsonStorage } from "./jsonStorage";
 import type { Booking, ClassCode, Passenger, Quota } from "./types";
 import {
   addDays,
@@ -21,14 +20,13 @@ interface StoreData {
   bookings: Booking[];
 }
 
-const DATA_DIR = process.env.NRP_DATA_DIR || path.join(process.cwd(), "data");
-const FILE = path.join(DATA_DIR, "bookings.json");
+const storage = createJsonStorage("bookings.json");
 const SEED_DAYS = 7;
 
 const globalStore = globalThis as typeof globalThis & {
   __nrpStore?: StoreData;
   __nrpWriteChain?: Promise<void>;
-  __nrpMtime?: number;
+  __nrpVersion?: string | null;
 };
 let cache: StoreData | null = null;
 
@@ -177,33 +175,29 @@ function seedDate(date: string, existing: Set<string>): Booking[] {
 
 async function persist(data: StoreData) {
   const chain = (globalStore.__nrpWriteChain ?? Promise.resolve()).then(async () => {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    const tmp = `${FILE}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(data, null, 2), "utf8");
-    await fs.rename(tmp, FILE);
+    const version = await storage.write(JSON.stringify(data, null, 2));
     globalStore.__nrpStore = data;
-    const st = await fs.stat(FILE);
-    globalStore.__nrpMtime = st.mtimeMs;
+    globalStore.__nrpVersion = version;
   });
   globalStore.__nrpWriteChain = chain;
   return chain;
 }
 
 export async function loadStore(): Promise<StoreData> {
-  const st = await fs.stat(FILE).catch(() => null);
-  if (cache && st && globalStore.__nrpMtime === st.mtimeMs) return cache;
-  if (globalStore.__nrpStore && st && globalStore.__nrpMtime === st.mtimeMs) {
+  const snapshot = await storage.read();
+  if (cache && snapshot.version && globalStore.__nrpVersion === snapshot.version) return cache;
+  if (globalStore.__nrpStore && snapshot.version && globalStore.__nrpVersion === snapshot.version) {
     cache = globalStore.__nrpStore;
     return cache;
   }
   try {
-    const raw = await fs.readFile(FILE, "utf8");
-    cache = JSON.parse(raw) as StoreData;
+    cache = snapshot.text ? (JSON.parse(snapshot.text) as StoreData) : null;
   } catch {
-    cache = { version: 1, seededDates: [], bookings: [] };
+    cache = null;
   }
+  if (!cache) cache = { version: 1, seededDates: [], bookings: [] };
   globalStore.__nrpStore = cache;
-  globalStore.__nrpMtime = st?.mtimeMs;
+  globalStore.__nrpVersion = snapshot.version;
   await ensureSeeded(cache);
   return cache;
 }
