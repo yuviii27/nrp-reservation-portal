@@ -34,6 +34,7 @@
 
   --animate-rail-slide: railSlide 7s ease-in-out infinite;
   --animate-pulse-soft: pulseSoft 2.6s ease-in-out infinite;
+  --animate-slide-up: slideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes railSlide {
@@ -44,6 +45,10 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
 }
+@keyframes slideUp {
+  from { transform: translateY(110%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
 
 @layer base {
   html { scroll-behavior: smooth; }
@@ -53,6 +58,7 @@
     -webkit-font-smoothing: antialiased;
     font-family: var(--font-sans);
   }
+  body[data-bookings-closed="true"] { padding-bottom: 4.75rem; }
   ::selection { background: var(--color-gold-400); color: var(--color-navy-900); }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
   input, select, textarea { font-family: inherit; }
