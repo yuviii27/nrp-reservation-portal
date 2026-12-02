@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, ShieldCheck, TrainFront } from "lucide-react";
 import ChargesDesk from "@/components/ChargesDesk";
 import BookingControlPanel from "@/components/BookingControlPanel";
 import BookingsRegister from "@/components/BookingsRegister";
@@ -34,6 +34,9 @@ export default async function AdminPage() {
               </Link>
               <Link href="/admin" className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-2 text-[11px] font-semibold text-gold-300">
                 <LayoutDashboard className="h-4 w-4" /> Admin
+              </Link>
+              <Link href="/admin/trains" className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[11px] font-semibold text-cream/80 transition hover:bg-white/10">
+                <TrainFront className="h-4 w-4 text-gold-400" /> Train manager
               </Link>
               <StaffSignOut compact />
             </div>

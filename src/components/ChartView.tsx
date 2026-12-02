@@ -12,7 +12,7 @@ import {
   TriangleAlert,
   Users,
 } from "lucide-react";
-import { CLASSES, STATIONS, TRAINS } from "@/config/norsConfig";
+import { CLASSES, STATIONS } from "@/config/norsConfig";
 import { todayIST } from "@/lib/rail";
 import { classTone, fmtDateShort } from "@/lib/ui";
 
@@ -45,7 +45,7 @@ interface ChartData {
   totals: { capacity: number; filled: number };
 }
 
-export default function ChartView({ initialTrain, initialDate }: { initialTrain: string; initialDate: string }) {
+export default function ChartView({ initialTrain, initialDate, trains }: { initialTrain: string; initialDate: string; trains: { number: string; name: string }[] }) {
   const [trainNo, setTrainNo] = useState(initialTrain);
   const [date, setDate] = useState(initialDate);
   const [data, setData] = useState<ChartData | null>(null);
@@ -100,7 +100,7 @@ export default function ChartView({ initialTrain, initialDate }: { initialTrain:
           <div>
             <label className="field-label" htmlFor="chart-train">Train</label>
             <select id="chart-train" className="field" value={trainNo} onChange={(e) => setTrainNo(e.target.value)}>
-              {TRAINS.map((t) => (
+              {trains.map((t) => (
                 <option key={t.number} value={t.number}>{t.number} · {t.name}</option>
               ))}
             </select>

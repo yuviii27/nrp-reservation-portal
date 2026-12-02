@@ -20,13 +20,15 @@ import SearchPanel from "@/components/SearchPanel";
 import RakeDiagram from "@/components/RakeDiagram";
 import { BRAND, CLASSES, STATIONS, TRAINS } from "@/config/norsConfig";
 import { fmtDuration, journeyMinutes, todayIST } from "@/lib/rail";
+import { loadTrainConfig } from "@/lib/trainStore";
 import { classTone } from "@/lib/ui";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 const FEATURED = ["12266", "22318", "14648", "12014"];
 
 export default async function HomePage() {
+  await loadTrainConfig();
   const today = todayIST();
   const departures = TRAINS.filter((t) => t.direction === "UP").slice(0, 4);
   const coaches = TRAINS.reduce((n, t) => n + t.composition.filter((c) => c.kind === "coach").length, 0);
@@ -58,6 +60,9 @@ export default async function HomePage() {
                 </Link>
                 <Link href="/chart" className="btn-ghost border-white/20! bg-white/5! text-cream! hover:bg-white/10!">
                   <ScanLine className="h-4 w-4 text-gold-400" /> Reservation chart
+                </Link>
+                <Link href="/track" className="btn-ghost border-white/20! bg-white/5! text-cream! hover:bg-white/10!">
+                  <TrainFront className="h-4 w-4 text-gold-400" /> Track a train
                 </Link>
               </div>
               <dl className="mt-9 flex flex-wrap gap-x-8 gap-y-4">

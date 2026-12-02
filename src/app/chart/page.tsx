@@ -2,7 +2,7 @@ import { ClipboardList, Printer, Users } from "lucide-react";
 import ChartView from "@/components/ChartView";
 import { loadStore } from "@/lib/store";
 import { todayIST } from "@/lib/rail";
-import { TRAIN_MAP } from "@/config/norsConfig";
+import { TRAIN_MAP, TRAINS } from "@/config/norsConfig";
 import { getStaffSession } from "@/lib/staffAuth";
 import { redirect } from "next/navigation";
 
@@ -39,7 +39,7 @@ export default async function ChartPage({ searchParams }: { searchParams: SP }) 
       </section>
 
       <div className="page-shell relative z-10 -mt-5">
-        <ChartView initialTrain={initialTrain} initialDate={date} />
+        <ChartView initialTrain={initialTrain} initialDate={date} trains={TRAINS.map((t) => ({ number: t.number, name: t.name }))} />
       </div>
     </>
   );

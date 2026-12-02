@@ -1,5 +1,6 @@
 import { CLASSES, STATIONS, STATION_MAP, TRAIN_MAP, TRAINS } from "@/config/norsConfig";
 import { createJsonStorage, mutateJson } from "./jsonStorage";
+import { loadTrainConfig } from "./trainStore";
 import type { Booking, ClassCode, Passenger, Quota } from "./types";
 import {
   addDays,
@@ -198,6 +199,7 @@ function seedDate(date: string, existing: Set<string>): Booking[] {
 }
 
 export async function loadStore(): Promise<StoreData> {
+  await loadTrainConfig();
   let snapshot;
   try {
     snapshot = await storage.read();

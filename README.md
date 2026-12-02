@@ -46,15 +46,18 @@ Theme colours live in the `@theme` block of `src/app/globals.css`.
 | ERS | IRCTC-style electronic reservation slip, QR code, mobile view, A4 PDF download |
 | PNR | Lookup, recent PNRs (localStorage), PDF re-download, cancel |
 | Chart | Berth-by-berth first/second chart with occupancy filters and username search |
+| Tracking | Public `/track` page with live schedule status, stop timeline, platform/ETA and full timetable |
 | TTE | Verify by PNR or Roblox username, mark Checked & Boarded / NTU |
 | Staff | Login, role-based staff console, TTE charges, duty-pass approvals |
 | Allocation | Booking clerk can confirm a ticket and lock any free berth |
 | Admin | Create staff passes, change roles, reset passwords, suspend access |
+| Train manager | Admin editor for train names, running days, locomotive/rake details and stop timings |
 
 ## Data & persistence
 
 - `src/lib/store.ts` keeps the reservation register in `data/bookings.json`.
 - `src/lib/staffStore.ts` keeps staff accounts and virtual charges in `data/staff.json`.
+- `src/lib/trainStore.ts` keeps admin train name/timing overrides in `data/trains.json`; delete it to restore every default schedule.
 - 15–20 berths per coach are pre-seeded for the next 7 days so charts and seat maps look live.
 - The caches are shared through `globalThis` and validated by file mtime, so server components and
   route handlers always see the latest write.
@@ -71,8 +74,10 @@ Theme colours live in the `@theme` block of `src/app/globals.css`.
 | --- | --- | --- |
 | `/staff/login` | Public | Staff sign-in with demo pass cards |
 | `/staff` | TTE / Clerk / Admin | Role-aware operations desk |
+| `/track` | Public | Track a train and view the full NRP timetable |
 | `/tte` | TTE / Admin | Verify passengers, mark Checked & Boarded or NTU, issue charges |
 | `/admin` | Admin | Staff accounts, roles, password resets, penalty register |
+| `/admin/trains` | Admin | Edit train names, running days, loco/rake details and station timings |
 
 Demo accounts (override with env before the first boot):
 
