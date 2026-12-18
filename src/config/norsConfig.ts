@@ -236,3 +236,7 @@ export const TRAINS: Train[] = [
 export const TRAIN_MAP: Record<string, Train> = Object.fromEntries(TRAINS.map((t) => [t.number, t]));
 
 export const APP_NAME = "NRP Reservation Portal";
+
+// Bump whenever the base roster or timetable changes; saved admin overrides
+// from an older base are ignored so a new timetable is not shadowed.
+export const TIMETABLE_VERSION = 2;

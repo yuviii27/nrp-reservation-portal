@@ -1,4 +1,4 @@
-import { TRAIN_MAP, TRAINS } from "@/config/norsConfig";
+import { TIMETABLE_VERSION, TRAIN_MAP, TRAINS } from "@/config/norsConfig";
 import type { Stop, Train } from "./types";
 import { createJsonStorage, mutateJson } from "./jsonStorage";
 
@@ -31,6 +31,7 @@ export interface TrainOverride extends TrainConfigInput {
 
 export interface TrainConfigStore {
   version: number;
+  baseVersion: number;
   overrides: Record<string, TrainOverride>;
   updatedAt: string | null;
   updatedBy: string | null;
@@ -53,15 +54,17 @@ let cache: TrainConfigStore | null = null;
 let cacheAt = 0;
 
 function emptyConfig(): TrainConfigStore {
-  return { version: 1, overrides: {}, updatedAt: null, updatedBy: null };
+  return { version: 1, baseVersion: TIMETABLE_VERSION, overrides: {}, updatedAt: null, updatedBy: null };
 }
 
 function parseConfig(text: string | null): TrainConfigStore {
   if (!text) return emptyConfig();
   try {
     const parsed = JSON.parse(text) as Partial<TrainConfigStore>;
+    if (parsed.baseVersion !== TIMETABLE_VERSION) return emptyConfig();
     return {
       version: 1,
+      baseVersion: TIMETABLE_VERSION,
       overrides: parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : {},
       updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : null,
       updatedBy: typeof parsed.updatedBy === "string" ? parsed.updatedBy : null,
