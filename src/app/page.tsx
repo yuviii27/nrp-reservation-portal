@@ -8,7 +8,6 @@ import {
   Gauge,
   MapPinned,
   QrCode,
-  ScanLine,
   ShieldCheck,
   Sparkles,
   Ticket,
@@ -17,9 +16,10 @@ import {
 } from "lucide-react";
 import HeroScene from "@/components/HeroScene";
 import SearchPanel from "@/components/SearchPanel";
+import TestRunScene from "@/components/TestRunScene";
 import RakeDiagram from "@/components/RakeDiagram";
 import { BRAND, CLASSES, STATIONS, TRAINS } from "@/config/norsConfig";
-import { fmtDuration, journeyMinutes, todayIST } from "@/lib/rail";
+import { fmtDuration, journeyMinutes, todayIST, trainRunsOn } from "@/lib/rail";
 import { loadTrainConfig } from "@/lib/trainStore";
 import { classTone } from "@/lib/ui";
 
@@ -30,7 +30,7 @@ const FEATURED = ["11701", "21701", "21702", "11702"];
 export default async function HomePage() {
   await loadTrainConfig();
   const today = todayIST();
-  const departures = TRAINS.filter((t) => t.direction === "UP").slice(0, 4);
+  const departures = TRAINS.filter((t) => t.direction === "UP" && trainRunsOn(t, today)).slice(0, 4);
   const coaches = TRAINS.reduce((n, t) => n + t.composition.filter((c) => c.kind === "coach").length, 0);
 
   return (
@@ -58,8 +58,8 @@ export default async function HomePage() {
                 <Link href="/search" className="btn-gold">
                   <Ticket className="h-4 w-4" /> Reserve a berth
                 </Link>
-                <Link href="/chart" className="btn-ghost border-white/20! bg-white/5! text-cream! hover:bg-white/10!">
-                  <ScanLine className="h-4 w-4 text-gold-400" /> Reservation chart
+                <Link href="/pnr" className="btn-ghost border-white/20! bg-white/5! text-cream! hover:bg-white/10!">
+                  <QrCode className="h-4 w-4 text-gold-400" /> PNR status
                 </Link>
                 <Link href="/track" className="btn-ghost border-white/20! bg-white/5! text-cream! hover:bg-white/10!">
                   <TrainFront className="h-4 w-4 text-gold-400" /> Track a train
@@ -130,6 +130,10 @@ export default async function HomePage() {
 
       <div className="page-shell relative z-10 -mt-20">
         <SearchPanel today={today} />
+      </div>
+
+      <div className="page-shell mt-16">
+        <TestRunScene />
       </div>
 
       <section className="page-shell mt-16">

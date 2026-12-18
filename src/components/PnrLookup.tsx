@@ -14,7 +14,6 @@ import {
   TrainFront,
   Trash2,
   TriangleAlert,
-  Users,
 } from "lucide-react";
 import type { Booking, CoachSpec } from "@/lib/types";
 import { STATION_MAP } from "@/config/norsConfig";
@@ -269,9 +268,6 @@ export default function PnrLookup() {
               </Link>
               <Link href={`/ticket/${booking.pnr}?download=1`} className="btn-ghost !py-2 text-xs">
                 <Download className="h-3.5 w-3.5" /> Download PDF
-              </Link>
-              <Link href={`/chart?train=${booking.trainNo}&date=${booking.date}`} className="btn-ghost !py-2 text-xs">
-                <Users className="h-3.5 w-3.5" /> Staff chart
               </Link>
             </div>
             {booking.status === "active" ? (

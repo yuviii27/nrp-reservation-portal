@@ -124,6 +124,15 @@ const SUPERFAST_COMP: CoachSpec[] = [
   eog,
 ];
 
+const TEST_COMP: CoachSpec[] = [
+  loco("WAP-5"),
+  { code: "SLRD", kind: "sldr", label: "Luggage & Generator" },
+  coach("D1", "2S"),
+  coach("D2", "2S"),
+  coach("C1", "CC"),
+  eog,
+];
+
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
 export const TRAINS: Train[] = [
@@ -202,6 +211,25 @@ export const TRAINS: Train[] = [
       { code: "ASR", arr: "08:50", dep: null, day: 0, distance: 43, platform: "3" },
     ],
     composition: SUPERFAST_COMP,
+  },
+  {
+    number: "01701",
+    name: "Sunday Test Run",
+    pair: "11702",
+    direction: "UP",
+    loco: "WAP-5",
+    rake: "Proving Rake · 2S + CC",
+    speed: 100,
+    runsOn: [0],
+    classes: ["2S", "CC"],
+    pantry: false,
+    tagline: "Weekly 4:00 PM proving run from Amritsar to Beas",
+    stops: [
+      { code: "ASR", arr: null, dep: "16:00", day: 0, distance: 0, platform: "1" },
+      { code: "JNL", arr: "16:24", dep: "16:26", day: 0, distance: 18, platform: "1", halt: 2 },
+      { code: "BEAS", arr: "16:50", dep: null, day: 0, distance: 43, platform: "2" },
+    ],
+    composition: TEST_COMP,
   },
 ];
 

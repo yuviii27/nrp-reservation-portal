@@ -12,7 +12,6 @@ const NAV = [
   { href: "/search", label: "Book Tickets" },
   { href: "/track", label: "Track Train" },
   { href: "/pnr", label: "PNR Status" },
-  { href: "/chart", label: "Staff Chart" },
   { href: "/about", label: "About NORS" },
   { href: "/staff", label: "Staff Portal" },
 ];

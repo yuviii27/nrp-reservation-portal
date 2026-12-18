@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BadgeCheck, LayoutDashboard, ShieldCheck, TicketCheck, Users } from "lucide-react";
+import { BadgeCheck, ClipboardList, LayoutDashboard, ShieldCheck, TicketCheck, Users } from "lucide-react";
 import AllocationDesk from "@/components/AllocationDesk";
 import BookingsRegister from "@/components/BookingsRegister";
 import ChargesDesk from "@/components/ChargesDesk";
@@ -60,6 +60,9 @@ export default async function StaffPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/chart" className="chip border-white/15 bg-white/5 text-cream/70">
+              <ClipboardList className="h-3 w-3 text-gold-400" /> Reservation chart
+            </Link>
             {isTte && <a href="#tte" className="chip border-white/15 bg-white/5 text-cream/70"><BadgeCheck className="h-3 w-3 text-gold-400" /> TTE verification</a>}
             {isClerk && <a href="#allocation" className="chip border-white/15 bg-white/5 text-cream/70"><TicketCheck className="h-3 w-3 text-gold-400" /> Seat allocation</a>}
             {isTte && <a href="#charges" className="chip border-white/15 bg-white/5 text-cream/70"><Users className="h-3 w-3 text-gold-400" /> Charges</a>}
