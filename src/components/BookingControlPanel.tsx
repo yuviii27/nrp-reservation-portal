@@ -3,6 +3,15 @@
 import { useEffect, useState } from "react";
 import { Loader2, Power, ShieldAlert, Trash2 } from "lucide-react";
 
+async function parseJson<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`The server returned an unexpected response (HTTP ${res.status}).`);
+  }
+}
+
 interface Settings {
   bookingsOpen: boolean;
   closedMessage: string;
@@ -20,7 +29,7 @@ export default function BookingControlPanel() {
   async function load() {
     try {
       const res = await fetch("/api/settings", { cache: "no-store" });
-      const json = (await res.json()) as Settings;
+      const json = await parseJson<Settings>(res);
       setSettings(json);
       setMessage(json.closedMessage);
     } catch {
@@ -42,7 +51,7 @@ export default function BookingControlPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bookingsOpen, closedMessage: message }),
       });
-      const json = await res.json();
+      const json = await parseJson<{ error?: string; settings: Settings }>(res);
       if (!res.ok) throw new Error(json.error ?? "Could not update the booking window.");
       setSettings(json.settings as Settings);
       setNotice(bookingsOpen ? "Bookings are now OPEN." : "Bookings are now CLOSED.");
@@ -76,7 +85,7 @@ export default function BookingControlPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, confirm }),
       });
-      const json = await res.json();
+      const json = await parseJson<{ error?: string; removedSeeds: number; removedTests: number; remaining: number }>(res);
       if (!res.ok) throw new Error(json.error ?? "Cleanup failed.");
       setNotice(`Cleanup complete: ${json.removedSeeds} seed and ${json.removedTests} test bookings removed. ${json.remaining} bookings remain.`);
     } catch (err) {
