@@ -16,9 +16,9 @@ export default async function ChartPage({ searchParams }: { searchParams: SP }) 
   if (!session) redirect("/staff/login?next=/chart");
   const sp = await searchParams;
   await loadStore();
-  const train = one(sp.train, "12266");
+  const train = one(sp.train, "11701");
   const date = one(sp.date, todayIST());
-  const initialTrain = TRAIN_MAP[train] ? train : "12266";
+  const initialTrain = TRAIN_MAP[train] ? train : "11701";
 
   return (
     <>

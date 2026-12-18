@@ -209,7 +209,7 @@ export default function TrainTracker({ initialTrain, initialDate }: { initialTra
                   ["Classes", train.classes.join(" · ")],
                   ["Pantry", train.pantry ? "Available" : "Not available"],
                   ["Stops", String(train.stops.length)],
-                  ["Direction", train.direction === "UP" ? "Up (ASR → UMB)" : "Down (UMB → ASR)"],
+                  ["Direction", train.direction === "UP" ? "Up (ASR → BEAS)" : "Down (BEAS → ASR)"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between gap-3 border-b border-navy-900/5 pb-2 last:border-0 last:pb-0">
                     <dt className="text-ink-soft">{label}</dt>

@@ -78,7 +78,7 @@ const FIRST = [
   "simran", "amandeep", "rupinder", "sukhdeep", "jasmeet", "parminder", "gurleen", "inderjit", "sahil", "neha",
   "karan", "rohit", "anmol", "deepak", "priya", "ishaan", "tanya", "vikram", "sneha", "aditya",
 ];
-const TAIL = ["pb", "ldh", "asr", "juc", "umb", "07", "11", "22", "99", "x", "yt", "rbx"];
+const TAIL = ["pb", "jnl", "asr", "beas", "07", "11", "22", "99", "x", "yt", "rbx"];
 const DISPLAY = [
   "Simar Sandhu", "Raghav Mehta", "Manik Sharma", "Gurpreet Singh", "Jasleen Kaur", "Harleen Gill",
   "Navjot Brar", "Arjun Sethi", "Kiran Bedi", "Manpreet Kaur", "Simran Dhillon", "Amandeep Singh",

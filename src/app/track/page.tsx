@@ -10,8 +10,8 @@ const one = (v: string | string[] | undefined, f: string) => (Array.isArray(v) ?
 
 export default async function TrackPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const requested = one(sp.train, "12266");
-  const initialTrain = TRAIN_MAP[requested] ? requested : "12266";
+  const requested = one(sp.train, "11701");
+  const initialTrain = TRAIN_MAP[requested] ? requested : "11701";
   const initialDate = one(sp.date, todayIST());
 
   return (

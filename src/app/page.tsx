@@ -25,7 +25,7 @@ import { classTone } from "@/lib/ui";
 
 export const revalidate = 60;
 
-const FEATURED = ["12266", "22318", "14648", "12014"];
+const FEATURED = ["11701", "21701", "21702", "11702"];
 
 export default async function HomePage() {
   await loadTrainConfig();
@@ -50,8 +50,8 @@ export default async function HomePage() {
                 <span className="text-gold-400">on the rails.</span>
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-cream/70 sm:text-base">
-                Reserve a berth on the Northern Railways of Punjab — Duronto, Humsafar, Golden Wheatfield and
-                Swarna Shatabdi rakes. Pick your exact berth on a live LHB seat map, change your boarding station,
+                Reserve a berth on the Northern Railways of Punjab — Beas Mail and Superfast rakes running
+                Amritsar, Jandiala and Beas. Pick your exact berth on a live seat map, change your boarding station,
                 and carry a scannable ERS. Every fare is ₹0.00, always.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
@@ -88,7 +88,7 @@ export default async function HomePage() {
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-400">ASR · Departures</p>
-                    <p className="mt-0.5 font-display text-sm font-bold">Amritsar Junction</p>
+                    <p className="mt-0.5 font-display text-sm font-bold">Amritsar</p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-rail-green">
                     <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-rail-green" /> LIVE
@@ -136,10 +136,10 @@ export default async function HomePage() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="eyebrow text-gold-700"><MapPinned className="h-3.5 w-3.5" /> The division</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-navy-900 sm:text-3xl">Eight stations. One continuous line.</h2>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-navy-900 sm:text-3xl">Three stations. One continuous line.</h2>
             <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-              From the foggy platforms of Amritsar to the division boundary at Ambala Cantt — every halt is wired into the
-              reservation system, with platforms, distances and rake positions.
+              From the foggy platforms of Amritsar through Jandiala to the river halt at Beas — every halt is wired into
+              the reservation system, with platforms, distances and rake positions.
             </p>
           </div>
           <Link href="/search" className="btn-ghost shrink-0">
@@ -148,7 +148,7 @@ export default async function HomePage() {
         </div>
 
         <div className="mt-8 overflow-x-auto pb-3 scroll-thin">
-          <div className="relative min-w-[880px] px-2">
+          <div className="relative min-w-[360px] px-2">
             <div className="absolute left-6 right-6 top-[18px] h-1 rounded-full bg-gradient-to-r from-gold-500 via-navy-700 to-gold-500" />
             <div className="relative flex justify-between">
               {STATIONS.map((s, i) => (
@@ -170,10 +170,10 @@ export default async function HomePage() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="eyebrow text-gold-700"><TrainFront className="h-3.5 w-3.5" /> Rolling stock</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-navy-900 sm:text-3xl">Four signature rakes</h2>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-navy-900 sm:text-3xl">Four daily services</h2>
             <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-              WAP-7 and WAP-4 haulage, LHB shells, Deen Dayalu mixed rakes and a full Humsafar set — diagrammed exactly as
-              they run in-game, engine to tail.
+              WAP-7 and WAP-4 haulage, LHB shells and a Deen Dayalu mixed rake — diagrammed exactly as they run in-game,
+              engine to tail.
             </p>
           </div>
           <span className="chip border-navy-900/10 bg-white text-navy-800">
@@ -184,9 +184,8 @@ export default async function HomePage() {
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
           {FEATURED.map((num) => {
             const t = TRAINS.find((x) => x.number === num)!;
-            const up = t.direction === "UP";
-            const from = up ? "ASR" : "UMB";
-            const to = up ? "UMB" : "ASR";
+            const from = t.stops[0].code;
+            const to = t.stops[t.stops.length - 1].code;
             const link = `/book?train=${t.number}&class=${t.classes.includes("3A") ? "3A" : t.classes[0]}&date=${today}&from=${from}&to=${to}&quota=GENERAL`;
             return (
               <article key={t.number} className="card flex min-w-0 flex-col p-5">
@@ -247,7 +246,7 @@ export default async function HomePage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { icon: BedDouble, title: "Live LHB seat map", text: "72-berth 3AC, 52-berth 2AC, 24-berth 1AC and 78-seat chair cars — click exact berths before you book." },
-              { icon: MapPinned, title: "Flexible boarding", text: "Book ASR→UMB but board at Jalandhar or Ludhiana. The ERS highlights your boarding point and platform." },
+              { icon: MapPinned, title: "Flexible boarding", text: "Book ASR→BEAS but board at Jandiala. The ERS highlights your boarding point and platform." },
               { icon: QrCode, title: "Scannable ERS", text: "Every ticket carries a QR that opens a mobile copy and triggers a one-tap PDF download." },
               { icon: FileDown, title: "One-click PDF", text: "Crisp A4 electronic reservation slips rendered with html2canvas and jsPDF." },
               { icon: Users, title: "Chart & TTE mode", text: "Berth-by-berth occupancy charts plus a staff portal to mark Checked & Boarded or NTU." },

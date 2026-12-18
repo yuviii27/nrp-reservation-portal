@@ -19,11 +19,11 @@ export default async function BookPage({ searchParams }: { searchParams: SP }) {
   await loadStore();
   const settings = await loadSettings();
   const today = todayIST();
-  const trainNo = one(sp.train, "12266");
+  const trainNo = one(sp.train, "11701");
   const classCode = one(sp.class, "3A") as ClassCode;
   const date = one(sp.date, today);
   const from = one(sp.from, "ASR").toUpperCase();
-  const to = one(sp.to, "UMB").toUpperCase();
+  const to = one(sp.to, "BEAS").toUpperCase();
   const quota = one(sp.quota, "GENERAL");
   const seatParam = one(sp.seats, "");
 

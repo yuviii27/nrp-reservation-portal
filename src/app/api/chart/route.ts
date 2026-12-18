@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Staff sign-in required." }, { status: 401 });
   await loadStore();
   const sp = req.nextUrl.searchParams;
-  const trainNo = sp.get("trainNo") ?? "12266";
+  const trainNo = sp.get("trainNo") ?? "11701";
   const date = sp.get("date") || todayIST();
   const train = TRAIN_MAP[trainNo];
   if (!train) return NextResponse.json({ error: "Unknown train." }, { status: 404 });

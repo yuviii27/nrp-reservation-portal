@@ -207,7 +207,7 @@ function summary(train: Train) {
 export async function GET(req: NextRequest) {
   await loadStore();
   const sp = req.nextUrl.searchParams;
-  const trainNo = sp.get("trainNo") ?? "12266";
+  const trainNo = sp.get("trainNo") ?? "11701";
   const date = sp.get("date") || todayIST();
   const train = TRAIN_MAP[trainNo];
   if (!train) return NextResponse.json({ error: "Unknown train." }, { status: 404 });

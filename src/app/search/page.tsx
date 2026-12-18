@@ -21,7 +21,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   await loadStore();
   const today = todayIST();
   const from = one(sp.from, "ASR").toUpperCase();
-  const to = one(sp.to, "UMB").toUpperCase();
+  const to = one(sp.to, "BEAS").toUpperCase();
   const date = one(sp.date, today);
   const cls = one(sp.class, "ALL");
   const quota = one(sp.quota, "GENERAL");
@@ -102,7 +102,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
             <p className="max-w-md text-sm text-ink-soft">
               Origin and destination must be two different stations on the division. Use the search desk above to pick a pair.
             </p>
-            <Link href="/search?from=ASR&to=UMB" className="btn-gold mt-1">Try ASR → UMB <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/search?from=ASR&to=BEAS" className="btn-gold mt-1">Try ASR → BEAS <ArrowRight className="h-4 w-4" /></Link>
           </div>
         ) : results.length === 0 ? (
           <div className="card mt-6 flex flex-col items-center gap-3 px-6 py-14 text-center">
@@ -111,7 +111,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
             <p className="max-w-md text-sm text-ink-soft">
               {notRunning.length > 0
                 ? "The rakes that work this corridor do not run today. Try the next date or widen the class filter."
-                : "This pair is not served directly. Try a major junction such as Ludhiana or Jalandhar City."}
+                : "This pair is not served directly. Try a halt such as Jandiala or Beas."}
             </p>
             <div className="mt-1 flex flex-wrap justify-center gap-2">
               <Link href={q({ date: addDays(date, 1) })} className="btn-gold">Try {formatDateLong(addDays(date, 1))}</Link>

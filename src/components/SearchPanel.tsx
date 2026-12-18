@@ -16,7 +16,7 @@ const CLASS_OPTIONS = ["ALL", "1A", "2A", "3A", "3E", "SL", "2S", "CC", "EC", "E
 export default function SearchPanel({ today, defaults, variant = "hero" }: Props) {
   const router = useRouter();
   const [from, setFrom] = useState(defaults?.from ?? "ASR");
-  const [to, setTo] = useState(defaults?.to ?? "UMB");
+  const [to, setTo] = useState(defaults?.to ?? "BEAS");
   const [date, setDate] = useState(defaults?.date ?? today);
   const [cls, setCls] = useState(defaults?.class ?? "ALL");
   const [quota, setQuota] = useState(defaults?.quota ?? "GENERAL");
@@ -127,10 +127,10 @@ export default function SearchPanel({ today, defaults, variant = "hero" }: Props
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-navy-900/8 pt-3">
         <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft">Quick routes</span>
         {[
-          { from: "ASR", to: "UMB", label: "Amritsar → Ambala" },
-          { from: "ASR", to: "LDH", label: "Amritsar → Ludhiana" },
-          { from: "JUC", to: "UMB", label: "Jalandhar → Ambala" },
-          { from: "LDH", to: "ASR", label: "Ludhiana → Amritsar" },
+          { from: "ASR", to: "BEAS", label: "Amritsar → Beas" },
+          { from: "ASR", to: "JNL", label: "Amritsar → Jandiala" },
+          { from: "JNL", to: "BEAS", label: "Jandiala → Beas" },
+          { from: "BEAS", to: "ASR", label: "Beas → Amritsar" },
         ].map((r) => (
           <button
             key={r.label}
